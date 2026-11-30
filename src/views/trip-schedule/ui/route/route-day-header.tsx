@@ -1,13 +1,14 @@
-import Link from "next/link";
-
 import { type DayMode, durationText, type RouteDay, VisitProgress } from "@/entities/schedule-item";
 import { dateTone, dayParts } from "@/shared/lib/days";
-import { NAV } from "@/shared/lib/nav-transition";
 import { cn } from "@/shared/lib/utils";
 import type { SourcedWeatherDay } from "@/shared/lib/weather-days";
 import { DayWeatherLines } from "@/shared/ui/weather";
 
+import type { DayRecord } from "../../lib/day-record";
 import { DATE_TONE } from "../date-tone";
+import { DayEndCard, TravelogueButton } from "./travelogue-entry";
+
+const NO_URLS: Readonly<Record<string, string>> = {};
 
 type RouteDayHeaderProps = {
   startDate: string;
@@ -20,23 +21,20 @@ type RouteDayHeaderProps = {
   weather?: SourcedWeatherDay | null;
   /** 「계획 | 기록」(화면 전체에 하나) */
   mode: DayMode;
-  /** 기록 모드 — 그날 다녀온 장소 수 */
-  done: number;
-  /** 기록 모드 — 그날 패스한 장소 수 */
-  passed: number;
-  /** 기록 모드 — 그날 내가 별점을 매긴 장소 수 「⭐ 4」 */
-  rated: number;
-  /** 기록 모드 — 그날 내가 기록 글을 남긴 장소 수 「📝 3」 */
-  notes: number;
-  /** 기록 모드 — 그날 내가 붙인 사진 수 「📷 6」 */
-  photos: number;
-  /** 기록 모드 — 개수 줄 오른쪽 「📖 여행기」(그날 읽기). 아직 열리지 않은 날은 null */
+  /** 기록 모드 — 그날 다녀옴 · 패스 · 사진 · 글 · 별점 개수(계획 모드는 모두 0) */
+  rec: DayRecord;
+  /** 기록 모드 — 그날 읽기(여행기) 주소. 아직 열리지 않은 날은 null — 「📖 여행기로 보기」 · 하루 끝 카드가 없다 */
   travelogueHref?: string | null;
+  /** 여행 중 오늘 — 하루 끝 카드 「오늘의 기록」 */
+  today?: boolean;
+  /** 기록 사진 썸네일 키 → 읽기 주소(하루 끝 카드) */
+  thumbUrls?: Readonly<Record<string, string>>;
 };
 
 /**
  * 노선도의 day 머리 — 「11.2 (월) 공휴일」(12/700 회색) + 「day 3」(22/800) · 날씨 ·
- * 계획은 하루 요약 · 요약 칩, 기록은 진행 막대 「4 / 13곳 다녀왔어요」 + 오른쪽 「📖 여행기」(그날 읽기).
+ * 계획은 하루 요약 · 요약 칩, 기록은 진행 막대 「4 / 13곳 다녀왔어요」 + 「📖 여행기로 보기」(그날 읽기).
+ * 그날을 다 체크했고 기록(사진 · 글)이 있으면 「📖 여행기로 보기」 대신 하루 끝 카드를 둔다.
  * 첫 역 앞의 메모는 머리가 아니라 목록 맨 위의 메모 카드다. `data-day-head` 는 보기를 바꿀 때 보던 자리를 재는 표시다
  */
 export function RouteDayHeader({
@@ -47,12 +45,10 @@ export function RouteDayHeader({
   holiday,
   weather,
   mode,
-  done,
-  passed,
-  rated,
-  notes,
-  photos,
+  rec,
   travelogueHref = null,
+  today = false,
+  thumbUrls = NO_URLS,
 }: RouteDayHeaderProps) {
   const { date, dow } = dayParts(startDate, day);
   const tone = dateTone(startDate, day, !!holiday);
@@ -72,25 +68,29 @@ export function RouteDayHeader({
       {weather && <DayWeatherLines weather={weather} />}
       {mode === "record" ? (
         route.totals.places > 0 && (
-          <VisitProgress
-            done={done}
-            passed={passed}
-            total={route.totals.places}
-            photos={photos}
-            notes={notes}
-            rated={rated}
-            aside={
-              travelogueHref && (
-                <Link
+          <>
+            <VisitProgress
+              done={rec.done}
+              passed={rec.passed}
+              total={route.totals.places}
+              photos={rec.photos}
+              notes={rec.notes}
+              rated={rec.rated}
+            />
+            {travelogueHref &&
+              (rec.allChecked && rec.hasRecord ? (
+                <DayEndCard
+                  day={day}
+                  today={today}
+                  title={summary?.trim() || null}
+                  rec={rec}
                   href={travelogueHref}
-                  transitionTypes={NAV.forward}
-                  className="text-xs font-extrabold text-action"
-                >
-                  📖 여행기
-                </Link>
-              )
-            }
-          />
+                  thumbUrls={thumbUrls}
+                />
+              ) : (
+                <TravelogueButton href={travelogueHref} done={rec.done} photos={rec.photos} />
+              ))}
+          </>
         )
       ) : (
         <PlanSummary route={route} summary={summary} />
