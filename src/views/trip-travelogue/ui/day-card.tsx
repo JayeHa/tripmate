@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import type { TravelogueDay } from "../lib/travelogue";
+import type { TravelogueDay } from "@/widgets/travelogue";
+
 import { Collage } from "./collage";
 import { DayDate } from "./day-date";
 

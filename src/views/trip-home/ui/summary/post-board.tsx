@@ -10,6 +10,7 @@ import { cn } from "@/shared/lib/utils";
 
 import type { PostBoard } from "../../model/use-post-board";
 import { BoardCard, BoardRow } from "./board-card";
+import { TravelogueCard } from "./travelogue-card";
 
 type Layout = "mobile" | "pc";
 
@@ -91,7 +92,7 @@ type PostBoardCardsProps = {
 };
 
 /**
- * 여행 후 상태판의 카드들(순서대로) — 정산 띠(남은 정산이 있을 때만) · 여행 요약 · 다음 여행.
+ * 여행 후 상태판의 카드들(순서대로) — 정산 띠(남은 정산이 있을 때만) · 여행 요약 · 여행기(기록이 있을 때만) · 다음 여행.
  * 정산 띠는 PC 에서도 왼쪽 열 맨 위에 오도록 맨 앞에 둔다
  */
 export function postBoardCards({ tripId, trip, board, layout }: PostBoardCardsProps) {
@@ -106,6 +107,14 @@ export function postBoardCards({ tripId, trip, board, layout }: PostBoardCardsPr
         />
       ),
     },
+    ...(board.travelogue
+      ? [
+          {
+            key: "travelogue",
+            node: <TravelogueCard tripId={tripId} highlight={board.travelogue} layout={layout} />,
+          },
+        ]
+      : []),
     { key: "next", node: <NextTripCard layout={layout} /> },
   ];
   if (!board.band) return cards;

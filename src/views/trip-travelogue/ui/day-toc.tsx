@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 
 import type { Trip } from "@/entities/trip";
 import { cn } from "@/shared/lib/utils";
+import type { TravelogueDay } from "@/widgets/travelogue";
 
-import type { TravelogueDay } from "../lib/travelogue";
 import { DayDate } from "./day-date";
 
 type DayTocProps = {

@@ -3,8 +3,8 @@ import Link from "next/link";
 
 import type { Trip } from "@/entities/trip";
 import { NAV } from "@/shared/lib/nav-transition";
+import type { TravelogueDay } from "@/widgets/travelogue";
 
-import type { TravelogueDay } from "../lib/travelogue";
 import { DayDate } from "./day-date";
 
 type TopBarProps = {

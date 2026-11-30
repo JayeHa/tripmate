@@ -1,8 +1,7 @@
 import { CATEGORY_LABEL, type CrewMember, PassChip } from "@/entities/schedule-item";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
+import type { BlockRating, Entry } from "@/widgets/travelogue";
 import { VisitMediaList } from "@/widgets/visit-media";
-
-import type { BlockRating, Entry } from "../lib/travelogue";
 
 type EntryRowProps = {
   tripId: string;
