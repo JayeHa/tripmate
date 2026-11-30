@@ -15,6 +15,8 @@ type Props = {
   onChange: (day: number) => void;
   /** 그 날의 여행지 공휴일 이름 — 있으면 칩의 날짜를 빨갛게(이름은 화면 읽기 프로그램용). 없으면 칠하지 않는다 */
   holidayOf?: (day: number) => string | null;
+  /** 칩 줄 여백 · 밑줄을 화면에 맞게 덮을 때 */
+  className?: string;
 };
 
 /**
@@ -22,7 +24,7 @@ type Props = {
  * scrollIntoView 는 페이지까지 스크롤해서, 칩을 눌러 그 날짜로 가는 페이지의 smooth 스크롤을 끊는다.
  * 칩 줄이 `relative` 라 칩의 offsetLeft 는 칩 줄 기준이다
  */
-export function DayChips({ startDate, totalDays, value, onChange, holidayOf }: Props) {
+export function DayChips({ startDate, totalDays, value, onChange, holidayOf, className }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -38,7 +40,10 @@ export function DayChips({ startDate, totalDays, value, onChange, holidayOf }: P
   return (
     <div
       ref={ref}
-      className="relative flex scrollbar-none gap-2 overflow-x-auto border-b border-divider bg-white px-5 pt-0.5 pb-2.5 [&::-webkit-scrollbar]:hidden"
+      className={cn(
+        "relative flex scrollbar-none gap-2 overflow-x-auto border-b border-divider bg-white px-5 pt-0.5 pb-2.5 [&::-webkit-scrollbar]:hidden",
+        className,
+      )}
     >
       {Array.from({ length: totalDays }, (_, i) => {
         const holiday = holidayOf?.(i) ?? null;
@@ -58,7 +63,7 @@ export function DayChips({ startDate, totalDays, value, onChange, holidayOf }: P
             day {i + 1}
             <span
               title={holiday ?? undefined}
-              className={cn("font-medium", tone ? DATE_TONE[tone] : "opacity-75")}
+              className={cn("font-medium", tone ? DATE_TONE[tone] : "opacity-65")}
             >
               {dayParts(startDate, i).date}
             </span>
