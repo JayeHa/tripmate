@@ -6,17 +6,17 @@ import {
   buildRouteDay,
   type DayMode,
   type FlightTimes,
-  placeKeyOf,
   RouteMemoCard,
   type TimelineRow,
 } from "@/entities/schedule-item";
 import type { SourcedWeatherDay } from "@/shared/lib/weather-days";
 
-import type { RecordStop } from "../../lib/record";
+import { dayRecordOf } from "../../lib/day-record";
 import type { ScheduleRecord } from "../../model/use-schedule-record";
 import { RouteDayHeader } from "./route-day-header";
 import { RouteStopItem } from "./route-stop-item";
 import { stopVisitsOf } from "./stop-visits";
+import { DayEndCard } from "./travelogue-entry";
 
 /** PC — 목록 ↔ 지도 올림(hover). 모바일은 없다 */
 export type RouteHover = {
@@ -90,8 +90,9 @@ export function RouteDaySection({
 }: RouteDaySectionProps) {
   const route = useMemo(() => buildRouteDay(rows, flightOf), [rows, flightOf]);
   const { visits, tones } = stopVisitsOf(route, mode, record, day);
-  // 머리 개수 줄은 기록 모드만
-  const recTones = mode === "record" ? tones : null;
+  // 머리 개수 줄 · 하루 끝 카드는 기록 모드만
+  const rec = dayRecordOf(route.stops, mode === "record" ? tones : null, record);
+  const travelogueHref = record.travelogueHref(day);
   return (
     <section data-day-section={day} aria-label={`day ${day + 1}`} className="flex flex-col pb-6">
       <RouteDayHeader
@@ -102,13 +103,10 @@ export function RouteDaySection({
         holiday={holiday}
         weather={weather}
         mode={mode}
-        done={recTones?.filter((t) => t.tone === "done").length ?? 0}
-        passed={recTones?.filter((t) => t.tone === "pass").length ?? 0}
-        // 보이는 것만 — 다녀감을 되돌려도 별점 · 글은 남아 있지만 카드에 그 줄이 없다
-        rated={countRatedPlaces(route.stops, recTones, record.stars)}
-        notes={countDone(route.stops, recTones, record.notes)}
-        photos={countPhotos(route.stops, recTones, record.photos)}
-        travelogueHref={record.travelogueHref(day)}
+        rec={rec}
+        travelogueHref={travelogueHref}
+        today={record.dayOf(day) === "today"}
+        thumbUrls={record.thumbUrls}
       />
       {route.stops.length === 0 && (
         <p className="px-5 pt-1 pb-3 text-[13px] text-ink-350">아직 일정이 없어요</p>
@@ -149,6 +147,18 @@ export function RouteDaySection({
           );
         })}
       </ol>
+      {/* 하루 끝 카드 — 그날 기록(사진 · 글)이 있으면 목록 맨 아래에(기록 모드만) */}
+      {mode === "record" && travelogueHref && rec.hasRecord && (
+        <DayEndCard
+          day={day}
+          today={record.dayOf(day) === "today"}
+          title={summary?.trim() || null}
+          rec={rec}
+          href={travelogueHref}
+          thumbUrls={record.thumbUrls}
+          className="mt-6 mr-4 ml-5"
+        />
+      )}
     </section>
   );
 }
@@ -165,37 +175,4 @@ function stopHover(hover: RouteHover | undefined, id: string, nextId: string | u
     segHighlight: !!nextId && hover.segTo === nextId,
     onSegHover: nextId ? (on: boolean) => hover.onSeg(on ? nextId : null) : undefined,
   };
-}
-
-/** 다녀온 장소에 붙인 사진 수. 계획 모드는 0 */
-function countPhotos(
-  stops: readonly { row: TimelineRow }[],
-  tones: RecordStop[] | null,
-  photos: ScheduleRecord["photos"],
-): number {
-  return stops.reduce(
-    (n, s, i) => n + (tones?.[i].tone === "done" ? (photos[s.row.item.id]?.length ?? 0) : 0),
-    0,
-  );
-}
-
-/** 다녀온 장소 중 별점을 매긴 장소의 수 — 같은 장소(숙소 두 번)는 한 번만 센다. 계획 모드는 0 */
-function countRatedPlaces(
-  stops: readonly { row: TimelineRow }[],
-  tones: RecordStop[] | null,
-  stars: ScheduleRecord["stars"],
-): number {
-  const keys = stops
-    .filter((s, i) => tones?.[i].tone === "done" && stars[s.row.item.id])
-    .map((s) => placeKeyOf(s.row.item));
-  return new Set(keys).size;
-}
-
-/** 다녀온 장소 중 값(기록 글)이 있는 곳의 수. 계획 모드는 0 */
-function countDone(
-  stops: readonly { row: TimelineRow }[],
-  tones: RecordStop[] | null,
-  values: Readonly<Record<string, unknown>>,
-): number {
-  return stops.filter((s, i) => tones?.[i].tone === "done" && values[s.row.item.id]).length;
 }
