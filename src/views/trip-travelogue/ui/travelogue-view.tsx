@@ -2,7 +2,8 @@
 
 import { useSearchParams } from "next/navigation";
 
-import { type Travelogue, useTravelogue } from "../model/use-travelogue";
+import { type Travelogue, useTravelogue } from "@/widgets/travelogue";
+
 import { Cover } from "./cover";
 import { DayCard } from "./day-card";
 import { DayRead } from "./day-read";
