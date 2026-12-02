@@ -14,6 +14,7 @@ import {
 import { IconButton } from "@/shared/ui/icon-button";
 
 import { CreateTripTile } from "./create-trip-card";
+import { TraveloguePill } from "./travelogue-pill";
 
 type TripGroupsProps = {
   groups: ReturnType<typeof groupTrips<TripListItem>>;
@@ -25,8 +26,14 @@ type TripGroupsProps = {
   onCreate: () => void;
 };
 
-/** 내 여행 묶음(다가오는 · 지난) — 모바일은 행, PC 는 다가오는 여행 카드 3열 · 지난 여행 2열 */
+/**
+ * 내 여행 묶음(다가오는 · 지난) — 모바일은 행, PC 는 다가오는 여행 카드 3열 · 지난 여행 2열.
+ * 기록(사진 · 글)이 있는 지난 여행은 「⋯」 왼쪽에 「📖 여행기」
+ */
 export function TripGroups({ groups, today, onOpenSheet, pcActions, onCreate }: TripGroupsProps) {
+  /** 지난 여행이고 기록이 있으면 「📖 여행기」 */
+  const pill = (trip: TripListItem, kind: string) =>
+    kind === "past" && trip.hasRecord && <TraveloguePill tripId={trip.id} />;
   return (
     <>
       {groups.map((group) => (
@@ -43,13 +50,16 @@ export function TripGroups({ groups, today, onOpenSheet, pcActions, onCreate }: 
                 today={today}
                 companionCount={trip.companionCount}
                 actions={
-                  <IconButton
-                    label={`${trip.title} 메뉴`}
-                    onClick={() => onOpenSheet(trip)}
-                    className="-m-2 p-2 text-ink-700"
-                  >
-                    <Ellipsis className="size-5.5" />
-                  </IconButton>
+                  <>
+                    {pill(trip, group.kind)}
+                    <IconButton
+                      label={`${trip.title} 메뉴`}
+                      onClick={() => onOpenSheet(trip)}
+                      className="-m-2 p-2 text-ink-700"
+                    >
+                      <Ellipsis className="size-5.5" />
+                    </IconButton>
+                  </>
                 }
               />
             ))}
@@ -75,7 +85,12 @@ export function TripGroups({ groups, today, onOpenSheet, pcActions, onCreate }: 
                   key={trip.id}
                   trip={trip}
                   companionCount={trip.companionCount}
-                  actions={pcActions(trip)}
+                  actions={
+                    <>
+                      {pill(trip, group.kind)}
+                      {pcActions(trip)}
+                    </>
+                  }
                 />
               ))}
             </div>
