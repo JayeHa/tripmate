@@ -4,10 +4,15 @@ import { Button } from "@/shared/ui/button";
 
 import type { AddScheduleState } from "../model/use-add-schedule";
 
-type AddScheduleFooterProps = { state: AddScheduleState; notice: string | null };
+type AddScheduleFooterProps = {
+  state: AddScheduleState;
+  /** 「day 1 · 10.31 (토)」 */
+  dayLabel: string;
+  notice: string | null;
+};
 
-/** 고른 곳 칩 트레이(누르면 뺌) · 직접 추가 알림 · 오류 문구 · CTA 「day N에 K곳 추가」 */
-export function AddScheduleFooter({ state, notice }: AddScheduleFooterProps) {
+/** 고른 곳 칩 트레이(누르면 뺌) · 안내 한 줄(날 바꿈 · 직접 추가) · 오류 문구 · CTA 「day 1 · 10.31 (토)에 K곳 추가」 */
+export function AddScheduleFooter({ state, dayLabel, notice }: AddScheduleFooterProps) {
   const count = state.chosen.length;
   return (
     <div className="flex shrink-0 flex-col gap-3 border-t border-divider bg-white px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
@@ -37,7 +42,7 @@ export function AddScheduleFooter({ state, notice }: AddScheduleFooterProps) {
         disabled={count === 0 || state.submitting || state.resolving}
         onClick={state.submit}
       >
-        {count ? `day ${state.dayIndex + 1}에 ${count}곳 추가` : "장소를 선택하세요"}
+        {count ? `${dayLabel}에 ${count}곳 추가` : "장소를 선택하세요"}
       </Button>
     </div>
   );

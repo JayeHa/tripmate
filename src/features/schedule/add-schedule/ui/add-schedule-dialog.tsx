@@ -3,7 +3,9 @@
 import type { ScheduleItem } from "@/entities/schedule-item";
 import { Dialog, DialogContent, DialogTitle } from "@/shared/ui/dialog";
 
+import { dayOptionLabel, dayOptions } from "../lib/day-options";
 import { type DirectAddRequest, useAddSchedule } from "../model/use-add-schedule";
+import { useFlashNotice } from "../model/use-flash-notice";
 import { AddScheduleFilters } from "./add-schedule-filters";
 import { AddScheduleFooter } from "./add-schedule-footer";
 import { AddScheduleHeader } from "./add-schedule-header";
@@ -17,6 +19,10 @@ type AddScheduleDialogProps = {
   initialDay: number;
   /** 여행 전체 일정 */
   items: ScheduleItem[];
+  /** 날마다 제목(하루 요약) — 날짜 목록에 보인다 */
+  daySummaries: readonly (string | null)[];
+  /** 그 날의 여행지 공휴일 이름. 아니거나 모르면 null */
+  holidayOf: (day: number) => string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** 「‘검색어’ 직접 추가」 — 화면이 장소 입력 폼을 연다. 폼에서 담으면 화면이 이 창도 닫는다(고른 곳이 남아 있으면 둔다) */
@@ -53,6 +59,8 @@ function AddScheduleBody({
   totalDays,
   initialDay,
   items,
+  daySummaries,
+  holidayOf,
   onDirectAdd,
   notice,
   onClose,
@@ -65,19 +73,28 @@ function AddScheduleBody({
     onDone: onClose,
     onDirectAdd,
   });
+  const days = dayOptions({ startDate, totalDays, items, summaries: daySummaries, holidayOf });
+  const [dayNotice, flashDayNotice] = useFlashNotice();
+  const day = days[state.dayIndex];
   return (
-    <div className="flex h-full min-h-0 min-w-0 flex-col">
+    <div className="relative flex h-full min-h-0 min-w-0 flex-col">
       <AddScheduleHeader
-        startDate={startDate}
-        totalDays={totalDays}
+        days={days}
         dayIndex={state.dayIndex}
-        onDayChange={state.setDayIndex}
+        onDayChange={(i) => {
+          state.setDayIndex(i);
+          flashDayNotice(`${dayOptionLabel(days[i])}에 추가해요`);
+        }}
         onClose={onClose}
         Title={DialogTitle}
       />
       <AddScheduleFilters state={state} />
       <AddScheduleList state={state} />
-      <AddScheduleFooter state={state} notice={notice ?? null} />
+      <AddScheduleFooter
+        state={state}
+        dayLabel={day ? dayOptionLabel(day) : `day ${state.dayIndex + 1}`}
+        notice={dayNotice ?? notice ?? null}
+      />
     </div>
   );
 }
