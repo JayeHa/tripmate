@@ -40,7 +40,7 @@ export function TripRow({ trip, today, companionCount, actions }: Props) {
               </Badge>
             )}
           </span>
-          <span className="text-sm text-ink-500">
+          <span className="truncate text-sm text-ink-500">
             {dateRangeLabel(trip.start_date, trip.end_date)}
             {companionCount ? `, ${companionCount}명과 함께` : ""}
           </span>

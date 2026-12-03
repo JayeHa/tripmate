@@ -12,30 +12,40 @@ function toTrip(row: Tables<"trips">): Trip {
 export type TripCity = { id: string; name: string };
 
 /**
- * 목록에서 「N명과 함께」·「N개 도시」를 보여주려고 멤버 수와 도시를 함께 읽는다.
+ * 목록에서 「N명과 함께」·「N개 도시」·「📖 여행기」 를 보여주려고 멤버 수 · 도시 · 기록(사진 · 글) 수를 함께 읽는다.
  * IndexedDB 에 저장되는 데이터다. 이 파일이 바뀌면 저장된 캐시는 버려진다(query-cache.config.mjs).
  */
-export type TripListItem = Trip & { companionCount: number; cities: TripCity[] };
+export type TripListItem = Trip & {
+  companionCount: number;
+  cities: TripCity[];
+  /** 기록 사진 · 글이 하나라도 있다 — 별점만으로는 여행기를 띄우지 않는다 */
+  hasRecord: boolean;
+};
 
 type TripListRow = Tables<"trips"> & {
   trip_members: { count: number }[];
   trip_cities: { position: number; city: TripCity }[];
+  visit_photos: { count: number }[];
+  visit_notes: { count: number }[];
 };
 
 export async function fetchTrips(): Promise<TripListItem[]> {
   const supabase = createClient();
   const { data, error } = await supabase
     .from("trips")
-    .select("*, trip_members(count), trip_cities(position, city:cities(id, name))")
+    .select(
+      "*, trip_members(count), trip_cities(position, city:cities(id, name)), visit_photos(count), visit_notes(count)",
+    )
     .order("start_date", { ascending: false });
   if (error) throw error;
   // database.types.ts 가 수기 작성이라 관계 집계(count)·별칭 임베드의 타입이 없다. 그 부분만 좁게 단언한다.
   const rows = data as unknown as TripListRow[];
-  return rows.map(({ trip_members, trip_cities, ...row }) => ({
+  return rows.map(({ trip_members, trip_cities, visit_photos, visit_notes, ...row }) => ({
     ...toTrip(row),
     // 나를 뺀 일행 수
     companionCount: Math.max((trip_members[0]?.count ?? 1) - 1, 0),
     cities: [...trip_cities].sort((a, b) => a.position - b.position).map((tc) => tc.city),
+    hasRecord: (visit_photos[0]?.count ?? 0) + (visit_notes[0]?.count ?? 0) > 0,
   }));
 }
 
