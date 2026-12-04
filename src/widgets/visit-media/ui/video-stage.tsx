@@ -116,7 +116,15 @@ export function VideoStage({
           className="size-full object-cover"
         />
       ) : (
-        poster && <img src={poster} alt={alt} className="size-full object-cover" />
+        poster && (
+          <img
+            src={poster}
+            alt={alt}
+            loading="lazy"
+            decoding="async"
+            className="size-full object-cover"
+          />
+        )
       )}
       <button
         type="button"

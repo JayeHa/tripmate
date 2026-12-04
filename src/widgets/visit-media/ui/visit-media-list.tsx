@@ -69,6 +69,8 @@ export function VisitMediaList({ tripId, photos, uploader }: VisitMediaListProps
                   <img
                     src={urls[p.photo_key]}
                     alt={alt}
+                    loading="lazy"
+                    decoding="async"
                     className="block h-auto max-h-[min(70vh,560px)] w-full object-contain"
                   />
                 )
