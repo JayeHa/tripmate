@@ -14,6 +14,8 @@ type DayTocProps = {
   current: number | null;
   /** 여행기 주소(검색값 없이) */
   base: string;
+  /** 날의 주소 — 하루씩은 그날 읽기(`?day=2`), 이어서는 그날 자리(`#day-2`) */
+  hrefOf: (day: number) => string;
   holidayOf: (day: number) => string | null;
 };
 
@@ -21,7 +23,7 @@ type DayTocProps = {
  * PC 왼쪽 day 목차(220, 붙음) — 맨 위 「한눈에」(목록), 그 아래 날마다 「DAY 1 · 10.31 (토)」 + 제목 · 「4곳」.
  * 읽는 날은 파란 바탕. 아직 안 간 날은 흐리게 · 누를 수 없음. 모바일에는 없다(하루 카드가 그 역할)
  */
-export function DayToc({ trip, days, current, base, holidayOf }: DayTocProps) {
+export function DayToc({ trip, days, current, base, hrefOf, holidayOf }: DayTocProps) {
   return (
     <nav
       aria-label="날짜 목차"
@@ -36,7 +38,7 @@ export function DayToc({ trip, days, current, base, holidayOf }: DayTocProps) {
         </li>
         {days.map((d) => (
           <li key={d.day}>
-            <TocItem d={d} active={current === d.day} href={`${base}?day=${d.day + 1}`}>
+            <TocItem d={d} active={current === d.day} href={hrefOf(d.day)}>
               <span className="text-[11px] font-bold text-route-card-meta">
                 DAY {d.day + 1} ·{" "}
                 <DayDate startDate={trip.start_date} day={d.day} holiday={holidayOf(d.day)} />
