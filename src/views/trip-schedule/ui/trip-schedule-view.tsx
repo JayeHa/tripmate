@@ -151,6 +151,8 @@ export function TripScheduleView({ tripId }: TripScheduleViewProps) {
           totalDays={totalDays}
           initialDay={add.addDay ?? day}
           items={items}
+          daySummaries={trip.day_summaries}
+          holidayOf={holidayOf}
           open={add.addDay !== null}
           onOpenChange={(open) => !open && add.close()}
           onDirectAdd={add.setDirect}
