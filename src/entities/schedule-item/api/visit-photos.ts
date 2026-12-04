@@ -26,12 +26,14 @@ export async function fetchVisitPhotos(tripId: string): Promise<VisitPhoto[]> {
   return data;
 }
 
-/** 키마다 잠깐 볼 수 있는 주소 */
+/** 키마다 잠깐 볼 수 있는 주소. shared 면 공유 링크 라우트(로그인 없이 — 켜진 공유의 다녀온 곳 사진만) */
 export async function fetchVisitPhotoUrls(
   tripId: string,
   keys: string[],
+  shared = false,
 ): Promise<Record<string, string>> {
   if (keys.length === 0) return {};
+  if (shared) return fetchSharedMediaUrls("photo", keys);
   return (await callPhotos<{ urls: Record<string, string> }>({ action: "read", tripId, keys }))
     .urls;
 }
@@ -154,4 +156,17 @@ export async function deleteVisitPhotoRow(id: string): Promise<void> {
   const supabase = createClient();
   const { error } = await supabase.from("visit_photos").delete().eq("id", id);
   if (error) throw error;
+}
+
+/** 공유 링크로 보는 사진 · 영상 주소 — 저장소 정책이 켜진 공유의 다녀온 곳 파일만 서명한다 */
+export async function fetchSharedMediaUrls(
+  kind: "photo" | "video",
+  keys: string[],
+): Promise<Record<string, string>> {
+  const { urls } = await postJson<{ urls: Record<string, string> }>(
+    "/api/shared-media",
+    { kind, keys },
+    kind === "photo" ? "사진을 불러오지 못했어요" : "영상을 불러오지 못했어요",
+  );
+  return urls;
 }

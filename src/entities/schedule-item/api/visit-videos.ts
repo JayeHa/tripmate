@@ -11,6 +11,7 @@ import {
   VISIT_VIDEO_MAX_SECONDS,
 } from "../lib/visit-video-rules";
 import {
+  fetchSharedMediaUrls,
   removeVisitPhotoFiles,
   uploadVisitPhoto,
   type VisitMediaKeys,
@@ -113,12 +114,20 @@ export async function removeVisitMediaFiles(
 }
 
 /** 영상 원본을 잠깐 볼 수 있는 주소(1시간) — 재생할 때 받는다 */
-export async function fetchVisitVideoUrl(tripId: string, key: string): Promise<string> {
-  const { urls } = await callVideos<{ urls: Record<string, string> }>({
-    action: "read",
-    tripId,
-    keys: [key],
-  });
+export async function fetchVisitVideoUrl(
+  tripId: string,
+  key: string,
+  shared = false,
+): Promise<string> {
+  const urls = shared
+    ? await fetchSharedMediaUrls("video", [key])
+    : (
+        await callVideos<{ urls: Record<string, string> }>({
+          action: "read",
+          tripId,
+          keys: [key],
+        })
+      ).urls;
   if (!urls[key]) throw new Error("no video url");
   return urls[key];
 }
