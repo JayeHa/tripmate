@@ -1,14 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import type { Trip } from "@/entities/trip";
 import { cn } from "@/shared/lib/utils";
-import type { TravelogueDay } from "@/widgets/travelogue";
+import { type TravelogueDay, type TravelogueTrip } from "@/widgets/travelogue";
 
 import { DayDate } from "./day-date";
 
 type DayTocProps = {
-  trip: Trip;
+  trip: TravelogueTrip;
   days: readonly TravelogueDay[];
   /** 읽는 날. 목록이면 null */
   current: number | null;

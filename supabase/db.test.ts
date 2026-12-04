@@ -5229,3 +5229,156 @@ describe("기록 영상 (0089)", () => {
     expect(await count("v0.mp4")).toBe(0);
   });
 });
+
+describe("여행기 공유 링크 (0094)", () => {
+  /** 비로그인으로 바꾼다 */
+  async function asAnon() {
+    await db.exec(`reset role; select set_config('test.uid', '', false); set role anon;`);
+  }
+
+  /** A 의 여행 — 다녀온 곳 · 패스한 곳 · 메모 일정, 다녀온 곳과 패스한 곳에 사진 · 글 */
+  async function tripWithRecords(date: string) {
+    await as(A);
+    const trip = await newTrip(date, date);
+    const visited = await addPlace(trip, 0, { name: "이치란", lat: 35.66, lng: 139.7 });
+    const passed = await addPlace(trip, 0, { name: "츠타야", lat: 35.66, lng: 139.7 });
+    await db.query(
+      `update public.schedule_items set description = '비밀 메모' where id = '${visited}'`,
+    );
+    await db.query(
+      `insert into public.schedule_items (trip_id, day_index, position, kind, name)
+       values ('${trip}', 0, 9, 'note', '집합')`,
+    );
+    for (const [item, mark, n] of [
+      [visited, "visited", 0],
+      [passed, "skipped", 1],
+    ] as const) {
+      await db.query(
+        `insert into public.schedule_visits (item_id, trip_id, mark) values ('${item}', '${trip}', '${mark}')`,
+      );
+      await db.query(
+        `insert into public.visit_photos (item_id, trip_id, photo_key, thumb_key)
+         values ('${item}', '${trip}', '${trip}/p${n}.jpg', '${trip}/t${n}.jpg')`,
+      );
+      await db.query(
+        `insert into public.visit_notes (item_id, trip_id, body) values ('${item}', '${trip}', '글${n}')`,
+      );
+    }
+    await db.exec(`reset role; insert into storage.objects (bucket_id, name) values
+      ('visit-photos', '${trip}/p0.jpg'), ('visit-photos', '${trip}/p1.jpg'), ('visit-photos', '${trip}/memo.jpg')`);
+    return { trip, visited };
+  }
+
+  /** 비로그인이 서명할 수 있는(보이는) 파일 이름 */
+  async function anonFiles(trip: string) {
+    await asAnon();
+    const { rows } = await db.query<{ name: string }>(
+      `select name from storage.objects where name like '${trip}/%' order by name`,
+    );
+    return rows.map((r) => r.name);
+  }
+
+  it("멤버는 링크를 만들고(이미 있으면 그 링크) 끈다. 다시 만들면 새 토큰이고 옛 토큰은 열리지 않는다. 멤버가 아니거나 익명이면 거부", async () => {
+    await as(A);
+    const trip = await newTrip("2028-01-01", "2028-01-01");
+    /** 링크를 만들고 토큰을 돌려준다 */
+    const create = async () =>
+      (await db.query<{ t: string }>(`select public.create_trip_share('${trip}') t`)).rows[0].t;
+    const first = await create();
+    expect(await create()).toBe(first);
+    await as(B);
+    expect(await rejects(`select public.create_trip_share('${trip}')`)).toMatch(/forbidden/);
+    expect(await rejects(`select public.disable_trip_share('${trip}')`)).toMatch(/forbidden/);
+    await as(A);
+    await db.exec(`select set_config('test.jwt', '{"is_anonymous":true}', false)`);
+    expect(await rejects(`select public.create_trip_share('${trip}')`)).toMatch(/anonymous/);
+    await db.exec(`select set_config('test.jwt', '', false)`);
+    expect(await rejects(`insert into public.trip_shares (trip_id) values ('${trip}')`)).toMatch(
+      /row-level security/,
+    );
+    await db.query(`select public.disable_trip_share('${trip}')`);
+    const second = await create();
+    expect(second).not.toBe(first);
+    await asAnon();
+    const read = async (token: string) =>
+      (await db.query<{ j: unknown }>(`select public.get_shared_travelogue('${token}') j`)).rows[0]
+        ?.j ?? null;
+    expect(await read(first)).toBeNull();
+    expect(await read(second)).not.toBeNull();
+    // 표는 멤버만 읽는다(RLS 는 오류 없이 0줄)
+    expect((await db.query(`select 1 from public.trip_shares`)).rows).toHaveLength(0);
+  });
+
+  it("비로그인은 토큰으로 여행기 재료를 읽는다 — 초대 토큰 · 일정 설명 · 메모 일정은 없고, 글 · 사진은 다녀온 곳 것만", async () => {
+    const { trip, visited } = await tripWithRecords("2025-01-02");
+    const token = (await db.query<{ t: string }>(`select public.create_trip_share('${trip}') t`))
+      .rows[0].t;
+    await asAnon();
+    const { rows } = await db.query<{ j: unknown }>(
+      `select public.get_shared_travelogue('${token}') j`,
+    );
+    const j = rows[0].j as {
+      trip: Record<string, unknown>;
+      items: { id: string; kind: string; description: string | null }[];
+      notes: { item_id: string }[];
+      photos: { item_id: string }[];
+      members: { user_id: string }[];
+    };
+    expect(j.trip.invite_token).toBeUndefined();
+    expect(j.trip.country_code).toBe("JP");
+    expect(j.items.map((i) => i.kind)).toEqual(["place", "place"]);
+    expect(j.items.every((i) => i.description === null)).toBe(true);
+    expect(j.notes.map((n) => n.item_id)).toEqual([visited]);
+    expect(j.photos.map((p) => p.item_id)).toEqual([visited]);
+    expect(j.members.map((m) => m.user_id)).toEqual([A]);
+    expect((await db.query(`select public.get_shared_travelogue('nope') j`)).rows[0]).toEqual({
+      j: null,
+    });
+  });
+
+  it("열리지 않은 날의 일정은 없고, 장소는 화면에 쓰는 칸만 — 좌표는 다녀감이 있는 곳만 (0095)", async () => {
+    await as(A);
+    /** 오늘에서 n 일 뒤(YYYY-MM-DD) */
+    const dayFrom = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+    const trip = await newTrip(dayFrom(-1), dayFrom(5));
+    const visited = await addPlace(trip, 0, {
+      name: "이치란",
+      lat: 35.66,
+      lng: 139.7,
+      address: "주소",
+    });
+    const later = await addPlace(trip, 1, { name: "츠타야", lat: 35.67, lng: 139.71 });
+    await addPlace(trip, 5, { name: "숙소", lat: 35.68, lng: 139.72 });
+    await db.query(
+      `insert into public.schedule_visits (item_id, trip_id, mark) values ('${visited}', '${trip}', 'visited')`,
+    );
+    const token = (await db.query<{ t: string }>(`select public.create_trip_share('${trip}') t`))
+      .rows[0].t;
+    await asAnon();
+    const { rows } = await db.query<{ j: unknown }>(
+      `select public.get_shared_travelogue('${token}') j`,
+    );
+    const j = rows[0].j as {
+      items: { id: string; place: Record<string, unknown> }[];
+      visits: { item_id: string }[];
+    };
+    expect(j.items.map((i) => i.id)).toEqual([visited, later]);
+    const [seen, unseen] = j.items.map((i) => i.place);
+    expect(seen.lat).toBe(35.66);
+    expect(seen.address).toBeUndefined();
+    expect(unseen.lat).toBeNull();
+    expect(unseen.name).toBe("츠타야");
+    expect(j.visits.map((v) => v.item_id)).toEqual([visited]);
+  });
+
+  it("켜진 링크가 있으면 비로그인도 다녀온 곳 사진 파일만 서명할 수 있고, 끄면 막힌다", async () => {
+    const { trip } = await tripWithRecords("2025-01-03");
+    expect(await anonFiles(trip)).toEqual([]);
+    await as(A);
+    await db.query(`select public.create_trip_share('${trip}')`);
+    expect(await anonFiles(trip)).toEqual([`${trip}/p0.jpg`]);
+    await as(A);
+    await db.query(`select public.disable_trip_share('${trip}')`);
+    expect(await anonFiles(trip)).toEqual([]);
+  });
+});

@@ -1,16 +1,15 @@
 import Link from "next/link";
 
 import type { CrewMember } from "@/entities/schedule-item";
-import type { Trip } from "@/entities/trip";
 import { cn } from "@/shared/lib/utils";
-import type { TravelogueDay } from "@/widgets/travelogue";
+import { type TravelogueDay, type TravelogueTrip } from "@/widgets/travelogue";
 
 import { DateHead } from "./date-head";
 import { DayEntries } from "./day-entries";
 
 type DayReadProps = {
   tripId: string;
-  trip: Trip;
+  trip: TravelogueTrip;
   days: readonly TravelogueDay[];
   day: TravelogueDay;
   /** 여행기 주소(검색값 없이) */

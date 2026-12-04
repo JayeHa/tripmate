@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { fetchVisitVideoUrl, videoClock } from "@/entities/schedule-item";
+import { fetchVisitVideoUrl, useMediaShare, videoClock } from "@/entities/schedule-item";
 import { cn } from "@/shared/lib/utils";
 
 export type VideoStageProps = {
@@ -53,6 +53,7 @@ export function VideoStage({
   onActivate,
 }: VideoStageProps) {
   const video = useRef<HTMLVideoElement>(null);
+  const shared = useMediaShare();
   const [src, setSrc] = useState(localSrc);
   const [phase, setPhase] = useState<Phase>("idle");
   const [time, setTime] = useState(0);
@@ -82,7 +83,7 @@ export function VideoStage({
     if (src !== null) return setPhase("playing");
     if (videoKey === null) return;
     setPhase("loading");
-    fetchVisitVideoUrl(tripId, videoKey).then(
+    fetchVisitVideoUrl(tripId, videoKey, shared).then(
       (url) => {
         setSrc(url);
         setPhase("playing");
