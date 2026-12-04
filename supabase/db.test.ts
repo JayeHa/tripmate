@@ -5310,7 +5310,7 @@ describe("여행기 공유 링크 (0094)", () => {
   });
 
   it("비로그인은 토큰으로 여행기 재료를 읽는다 — 초대 토큰 · 일정 설명 · 메모 일정은 없고, 글 · 사진은 다녀온 곳 것만", async () => {
-    const { trip, visited } = await tripWithRecords("2028-01-02");
+    const { trip, visited } = await tripWithRecords("2025-01-02");
     const token = (await db.query<{ t: string }>(`select public.create_trip_share('${trip}') t`))
       .rows[0].t;
     await asAnon();
@@ -5336,8 +5336,43 @@ describe("여행기 공유 링크 (0094)", () => {
     });
   });
 
+  it("열리지 않은 날의 일정은 없고, 장소는 화면에 쓰는 칸만 — 좌표는 다녀감이 있는 곳만 (0095)", async () => {
+    await as(A);
+    /** 오늘에서 n 일 뒤(YYYY-MM-DD) */
+    const dayFrom = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+    const trip = await newTrip(dayFrom(-1), dayFrom(5));
+    const visited = await addPlace(trip, 0, {
+      name: "이치란",
+      lat: 35.66,
+      lng: 139.7,
+      address: "주소",
+    });
+    const later = await addPlace(trip, 1, { name: "츠타야", lat: 35.67, lng: 139.71 });
+    await addPlace(trip, 5, { name: "숙소", lat: 35.68, lng: 139.72 });
+    await db.query(
+      `insert into public.schedule_visits (item_id, trip_id, mark) values ('${visited}', '${trip}', 'visited')`,
+    );
+    const token = (await db.query<{ t: string }>(`select public.create_trip_share('${trip}') t`))
+      .rows[0].t;
+    await asAnon();
+    const { rows } = await db.query<{ j: unknown }>(
+      `select public.get_shared_travelogue('${token}') j`,
+    );
+    const j = rows[0].j as {
+      items: { id: string; place: Record<string, unknown> }[];
+      visits: { item_id: string }[];
+    };
+    expect(j.items.map((i) => i.id)).toEqual([visited, later]);
+    const [seen, unseen] = j.items.map((i) => i.place);
+    expect(seen.lat).toBe(35.66);
+    expect(seen.address).toBeUndefined();
+    expect(unseen.lat).toBeNull();
+    expect(unseen.name).toBe("츠타야");
+    expect(j.visits.map((v) => v.item_id)).toEqual([visited]);
+  });
+
   it("켜진 링크가 있으면 비로그인도 다녀온 곳 사진 파일만 서명할 수 있고, 끄면 막힌다", async () => {
-    const { trip } = await tripWithRecords("2028-01-03");
+    const { trip } = await tripWithRecords("2025-01-03");
     expect(await anonFiles(trip)).toEqual([]);
     await as(A);
     await db.query(`select public.create_trip_share('${trip}')`);
