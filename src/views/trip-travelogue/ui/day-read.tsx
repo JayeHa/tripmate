@@ -5,8 +5,8 @@ import type { Trip } from "@/entities/trip";
 import { cn } from "@/shared/lib/utils";
 import type { TravelogueDay } from "@/widgets/travelogue";
 
-import { DayDate } from "./day-date";
-import { EntryRow } from "./entry-row";
+import { DateHead } from "./date-head";
+import { DayEntries } from "./day-entries";
 
 type DayReadProps = {
   tripId: string;
@@ -38,63 +38,9 @@ export function DayRead({
   return (
     <article className="flex flex-col bg-white pb-8">
       <DateHead startDate={trip.start_date} day={day} holiday={holiday} />
-      <div className="flex flex-col gap-7 pt-6">
-        {day.entries.map((e) => (
-          <EntryRow key={e.id} tripId={tripId} entry={e} uploader={uploader} shared={shared} />
-        ))}
-        {day.entries.length === 0 && !day.here && (
-          <p className="px-5 text-sm text-route-card-meta">아직 다녀온 곳이 없어요</p>
-        )}
-        {day.here && (
-          <p className="mx-5 rounded-memo bg-visited-soft px-4 py-3 text-sm font-bold text-visited-text">
-            📍 지금 {day.here}에 있어요 · 이어서 쓰여요
-          </p>
-        )}
-      </div>
+      <DayEntries tripId={tripId} day={day} uploader={uploader} shared={shared} />
       <DayNav days={days} day={day} base={base} />
     </article>
-  );
-}
-
-type DateHeadProps = { startDate: string; day: TravelogueDay; holiday: string | null };
-
-/** 날짜 머리 — 큰 숫자 「02」(44/900 파랑) + 「DAY 2」 · 날짜 → 제목 24/800 → 칩(「3곳 다녀옴」 · 「📷 2」 · 「★ 4.3」) → 아래 선 */
-function DateHead({ startDate, day, holiday }: DateHeadProps) {
-  const chips = [
-    `${day.places}곳 다녀옴`,
-    day.photos + day.videos > 0 && `📷 ${day.photos + day.videos}`,
-    day.average !== null && `★ ${day.average}`,
-  ].filter(Boolean);
-  return (
-    <header className="flex flex-col gap-2.5 border-b border-line-card px-5 pt-6.5 pb-4.5">
-      <div className="flex items-end gap-2.5">
-        <span className="text-[44px]/none font-black tracking-[-0.03em] text-action">
-          {String(day.day + 1).padStart(2, "0")}
-        </span>
-        <span className="flex flex-col pb-1">
-          <span className="text-xs font-extrabold text-action">DAY {day.day + 1}</span>
-          <DayDate
-            startDate={startDate}
-            day={day.day}
-            holiday={holiday}
-            className="text-[13px] text-route-walk-text"
-          />
-        </span>
-      </div>
-      {day.title && (
-        <h2 className="text-2xl font-extrabold tracking-[-0.02em] text-ink-900">{day.title}</h2>
-      )}
-      <div className="flex flex-wrap gap-1.5">
-        {chips.map((c) => (
-          <span
-            key={String(c)}
-            className="rounded-xl bg-surface-muted px-2.5 py-1 text-xs font-bold text-ink-700"
-          >
-            {c}
-          </span>
-        ))}
-      </div>
-    </header>
   );
 }
 
