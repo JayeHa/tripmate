@@ -1,6 +1,5 @@
 import type { CrewMember } from "@/entities/schedule-item";
-import type { Trip } from "@/entities/trip";
-import type { TravelogueDay } from "@/widgets/travelogue";
+import { type TravelogueDay, type TravelogueTrip } from "@/widgets/travelogue";
 
 import { DateHead } from "./date-head";
 import { DayDate } from "./day-date";
@@ -8,7 +7,7 @@ import { DayEntries } from "./day-entries";
 
 type ContinuousReadProps = {
   tripId: string;
-  trip: Trip;
+  trip: TravelogueTrip;
   days: readonly TravelogueDay[];
   holidayOf: (day: number) => string | null;
   uploader: (userId: string | null) => CrewMember | null;

@@ -26,6 +26,8 @@ const ANONYMOUS_ALLOWED: Record<string, string> = {
     "schedule_items 트리거. 내가 일정에 넣은 장소를 같은 여행 보관함에 넣기만 한다. 둘러보기 여행의 일정도 보관함에 보여야 한다",
   sync_place_stay_expenses:
     "places 트리거. 숙소 비용 이름을 장소 이름으로 맞추기만 한다. 익명도 자기 장소 이름을 고친다",
+  get_shared_travelogue: "공유 링크의 읽기 전용 여행기. 켜진 토큰일 때만 읽고 남기는 흔적이 없다",
+  is_shared_media: "저장소 정책의 판정 함수. 읽기만 한다",
 };
 
 /**

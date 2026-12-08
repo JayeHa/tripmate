@@ -106,6 +106,33 @@ export type Database = {
           },
         ];
       };
+      trip_shares: {
+        Row: {
+          id: string;
+          trip_id: string;
+          token: string;
+          enabled: boolean;
+          created_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          trip_id: string;
+          token?: string;
+          enabled?: boolean;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          trip_id?: string;
+          token?: string;
+          enabled?: boolean;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       trip_places: {
         Row: {
           trip_id: string;
@@ -1513,6 +1540,22 @@ export type Database = {
           p_factor: number;
         };
         Returns: undefined;
+      };
+      create_trip_share: {
+        Args: { p_trip_id: string };
+        Returns: string;
+      };
+      disable_trip_share: {
+        Args: { p_trip_id: string };
+        Returns: undefined;
+      };
+      get_shared_travelogue: {
+        Args: { p_token: string };
+        Returns: Json;
+      };
+      is_shared_media: {
+        Args: { p_name: string };
+        Returns: boolean;
       };
       rotate_invite_token: {
         Args: { p_trip_id: string };

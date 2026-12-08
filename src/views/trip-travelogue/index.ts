@@ -1,1 +1,1 @@
-export { TripTravelogueView } from "./ui/travelogue-view";
+export { SharedTravelogueView, TripTravelogueView } from "./ui/travelogue-view";

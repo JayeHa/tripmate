@@ -1,10 +1,10 @@
 import type { CrewMember } from "@/entities/schedule-item";
-import type { Trip } from "@/entities/trip";
 import { dateRangeLabel } from "@/shared/lib/days";
 import { cn } from "@/shared/lib/utils";
+import type { TravelogueTrip } from "@/widgets/travelogue";
 
 type CoverProps = {
-  trip: Trip;
+  trip: TravelogueTrip;
   totals: { places: number; media: number; notes: number; average: number | null };
   members: readonly CrewMember[];
   /** 여행 중 — 덧말에 「여행 중」 */

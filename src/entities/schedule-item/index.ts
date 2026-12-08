@@ -38,6 +38,7 @@ export * from "./lib/timeline";
 export * from "./lib/visit-photo-rules";
 export * from "./lib/visit-video-rules";
 export * from "./model/hours";
+export * from "./model/media-share";
 export * from "./model/memo";
 export * from "./model/memo-sync";
 export * from "./model/move";
