@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import type { Trip } from "@/entities/trip";
+import { TravelogueShareProvider } from "@/features/trip/share-travelogue";
 import { todayISO } from "@/shared/lib/days";
 import { cn } from "@/shared/lib/utils";
 import { Segmented } from "@/shared/ui/segmented";
@@ -71,15 +72,18 @@ export function SummaryTab({ tripId, trip, layout }: SummaryTabProps) {
       ) : (
         <div className="h-3" />
       )}
-      <PhaseBoard
-        tripId={tripId}
-        trip={trip}
-        phase={phase}
-        layout={layout}
-        onToast={(m) => setToast({ ...m, id: Date.now() })}
-        onPeek={setPeek}
-        onOpenVoucher={setVoucherId}
-      />
+      {/* 여행 후 「여행기」 카드의 「공유」 가 여는 시트 */}
+      <TravelogueShareProvider tripId={tripId} onToast={showToast}>
+        <PhaseBoard
+          tripId={tripId}
+          trip={trip}
+          phase={phase}
+          layout={layout}
+          onToast={(m) => setToast({ ...m, id: Date.now() })}
+          onPeek={setPeek}
+          onOpenVoucher={setVoucherId}
+        />
+      </TravelogueShareProvider>
       <PeekDialog peek={peek} onClose={() => setPeek(null)} />
       <WeatherSheet
         open={weatherOpen}

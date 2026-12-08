@@ -21,6 +21,7 @@ import { KickMemberDialog } from "./kick-member-dialog";
 import { MembersCard } from "./members-card";
 import { RatesDialog } from "./rates-dialog";
 import { SettingsSkeleton } from "./settings-skeleton";
+import { ShareCard } from "./share-card";
 import { TripInfoCard } from "./trip-info-card";
 
 type TripSettingsViewProps = { tripId: string };
@@ -35,7 +36,7 @@ export function TripSettingsView({ tripId }: TripSettingsViewProps) {
 type SettingsScreenProps = { trip: Trip };
 
 /**
- * 일행 초대 → 멤버 → 여행 정보 → 여행 삭제(멤버는 나가기). 모바일은 한 줄로, PC 는 왼쪽(초대 · 멤버) · 오른쪽(정보 · 삭제) 2열.
+ * 일행 초대 → 여행기 공유 → 멤버 → 여행 정보 → 여행 삭제(멤버는 나가기). 모바일은 한 줄로, PC 는 왼쪽(초대 · 공유 · 멤버) · 오른쪽(정보 · 삭제) 2열.
  * 여행 정보의 이름 · 도시 · 기간은 여행 홈 「편집」 과 같은 창, 기준 화폐 · 환율은 이 화면의 창을 연다. 내 정보 · 로그아웃은 계정 메뉴(모바일 머리 아바타 · PC 헤더)에 있다
  */
 function SettingsScreen({ trip }: SettingsScreenProps) {
@@ -51,6 +52,7 @@ function SettingsScreen({ trip }: SettingsScreenProps) {
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start lg:gap-5">
             <div className="flex flex-col gap-3 lg:gap-5">
               <InviteCard trip={trip} onToast={s.showToast} />
+              <ShareCard tripId={trip.id} onToast={s.showToast} />
               {s.members && (
                 <MembersCard
                   members={s.members}

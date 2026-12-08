@@ -21,6 +21,7 @@ describe("shouldPersistQuery", () => {
   it("경로와 로그인 정보는 남기지 않는다", () => {
     expect(shouldPersistQuery(queryKeys.dayRoute("t1", 0, "WALK"))).toBe(false);
     expect(shouldPersistQuery(queryKeys.user)).toBe(false);
+    expect(shouldPersistQuery(queryKeys.trips.share("t1"))).toBe(false);
     // 실시간 환율은 참고용 — 오프라인에서는 「지금」 값을 빼고 그린다
     expect(shouldPersistQuery(queryKeys.liveRates("KRW"))).toBe(false);
   });

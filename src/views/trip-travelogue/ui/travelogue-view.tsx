@@ -1,6 +1,10 @@
 "use client";
 
+import { useState } from "react";
+
 import { MediaShareContext } from "@/entities/schedule-item";
+import { TravelogueShareProvider } from "@/features/trip/share-travelogue";
+import { Toast, type ToastMessage } from "@/shared/ui/toast";
 import {
   type SharedTravelogueData,
   useSharedTravelogue,
@@ -11,16 +15,20 @@ import { TravelogueScreen } from "./travelogue-screen";
 
 type TripTravelogueViewProps = { tripId: string };
 
-/** 여행기(멤버) — 쿼리로 읽어 그린다. 목록의 ‹ 는 일정으로 */
+/** 여행기(멤버) — 쿼리로 읽어 그린다. 목록의 ‹ 는 일정으로, 위 막대에 「↗ 공유」 */
 export function TripTravelogueView({ tripId }: TripTravelogueViewProps) {
   const t = useTravelogue(tripId);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
   return (
-    <TravelogueScreen
-      t={t}
-      tripId={tripId}
-      base={`/trips/${tripId}/travelogue`}
-      exit={`/trips/${tripId}/schedule`}
-    />
+    <TravelogueShareProvider tripId={tripId} onToast={(text) => setToast({ text, id: Date.now() })}>
+      <TravelogueScreen
+        t={t}
+        tripId={tripId}
+        base={`/trips/${tripId}/travelogue`}
+        exit={`/trips/${tripId}/schedule`}
+      />
+      <Toast message={toast} onDone={() => setToast(null)} />
+    </TravelogueShareProvider>
   );
 }
 

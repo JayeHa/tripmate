@@ -1,6 +1,7 @@
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 
+import { useTravelogueShare } from "@/features/trip/share-travelogue";
 import { NAV } from "@/shared/lib/nav-transition";
 import { cn } from "@/shared/lib/utils";
 import { type TravelogueDay, type TravelogueTrip } from "@/widgets/travelogue";
@@ -20,9 +21,11 @@ type TopBarProps = {
 
 /**
  * 위 막대(52, 흰 바탕 · 붙음) — ‹ · 「여행기」. 그날 읽기면 「DAY 2 · 러닝 & 신주쿠」 + 아래 날짜(12 회색).
- * ‹ 는 목록에서 일정으로(공유 링크는 없다), 그날 읽기에서 목록으로(검색값만 바뀌어 전환 없이). 「↗ 공유」 는 공유를 만들 때 단다
+ * ‹ 는 목록에서 일정으로(공유 링크는 없다), 그날 읽기에서 목록으로(검색값만 바뀌어 전환 없이).
+ * 오른쪽 「↗ 공유」(34 pill) — 그날 읽기면 범위에 그날이 생긴다. 공유 링크로 보는 여행기에는 없다
  */
 export function TopBar({ trip, day, base, exit, holiday }: TopBarProps) {
+  const share = useTravelogueShare();
   const title = day ? [`DAY ${day.day + 1}`, day.title].filter(Boolean).join(" · ") : "여행기";
   return (
     <header className="sticky top-(--shell-top) z-20 flex h-13 items-center gap-2 border-b border-line-card bg-white px-2 lg:px-0">
@@ -57,6 +60,15 @@ export function TopBar({ trip, day, base, exit, holiday }: TopBarProps) {
           />
         )}
       </div>
+      {share && (
+        <button
+          type="button"
+          onClick={() => share(day?.day ?? null)}
+          className="mr-2 ml-auto flex h-8.5 shrink-0 items-center rounded-full border border-line bg-white px-3 text-[13px] font-bold text-ink-900 lg:mr-0"
+        >
+          ↗ 공유
+        </button>
+      )}
     </header>
   );
 }

@@ -88,7 +88,12 @@ export function RouteDayHeader({
                   thumbUrls={thumbUrls}
                 />
               ) : (
-                <TravelogueButton href={travelogueHref} done={rec.done} photos={rec.photos} />
+                <TravelogueButton
+                  day={day}
+                  href={travelogueHref}
+                  done={rec.done}
+                  photos={rec.photos}
+                />
               ))}
           </>
         )
