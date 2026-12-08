@@ -6,12 +6,11 @@ import { queryKeys } from "@/shared/api/query-keys";
 
 import { createTripShare, disableTripShare, fetchTripShareToken } from "../api/shares";
 
-/** 여행기 공유 링크의 켜진 토큰(없으면 null). enabled 가 false 면 읽지 않는다(창이 닫혀 있을 때) */
-export function useTripShareToken(tripId: string, enabled = true) {
+/** 여행기 공유 링크의 켜진 토큰(없으면 null) — 여행 설정 카드. 기기에 남기지 않는다(shouldPersistQuery) */
+export function useTripShareToken(tripId: string) {
   return useQuery({
     queryKey: queryKeys.trips.share(tripId),
     queryFn: () => fetchTripShareToken(tripId),
-    enabled,
   });
 }
 

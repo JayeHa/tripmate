@@ -88,7 +88,8 @@ export function shouldPersistQuery(queryKey: readonly unknown[]): boolean {
   if (files.includes(String(queryKey[2])) && queryKey[3] === "urls") {
     return false;
   }
-  return queryKey[0] === "trips" && queryKey[2] !== "route";
+  // 경로 캐시 · 여행기 공유 토큰(일행이 끄면 바로 틀린 값이 된다 — 늘 서버에서 읽는다)은 남기지 않는다
+  return queryKey[0] === "trips" && queryKey[2] !== "route" && queryKey[2] !== "share";
 }
 
 /** TanStack Query 캐시를 IndexedDB 에 저장할 때 쓰는 키. */

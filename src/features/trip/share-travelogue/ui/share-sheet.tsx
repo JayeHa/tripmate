@@ -2,12 +2,7 @@
 
 import { useState } from "react";
 
-import {
-  isAnonymousRejection,
-  useCreateTripShare,
-  useTrip,
-  useTripShareToken,
-} from "@/entities/trip";
+import { isAnonymousRejection, useCreateTripShare, useTrip } from "@/entities/trip";
 import { saveErrorText } from "@/shared/api/sync";
 import { useHeldWhileClosing, useOpenCount } from "@/shared/lib/use-dialog-state";
 import { cn } from "@/shared/lib/utils";
@@ -36,15 +31,15 @@ export function TravelogueShareSheet({ open, day, onClose, ...rest }: Travelogue
   const heldDay = useHeldWhileClosing(open, day);
   return (
     <SheetDialog open={open} onClose={onClose} title="여행기 공유">
-      <ShareBody key={count} day={heldDay} open={open} {...rest} />
+      <ShareBody key={count} day={heldDay} {...rest} />
     </SheetDialog>
   );
 }
 
-type ShareBodyProps = Omit<TravelogueShareSheetProps, "onClose">;
+type ShareBodyProps = Omit<TravelogueShareSheetProps, "open" | "onClose">;
 
 /** 시트 내용 — 범위(그날에서 열었을 때만) · 링크 줄 · 안내 */
-function ShareBody({ tripId, open, day, onToast }: ShareBodyProps) {
+function ShareBody({ tripId, day, onToast }: ShareBodyProps) {
   const [scope, setScope] = useState<Scope>(day === null ? "all" : "day");
   const shownDay = scope === "day" ? day : null;
   return (
@@ -64,7 +59,7 @@ function ShareBody({ tripId, open, day, onToast }: ShareBodyProps) {
           />
         </div>
       )}
-      <LinkRow key={scope} tripId={tripId} open={open} day={shownDay} onToast={onToast} />
+      <LinkRow key={scope} tripId={tripId} day={shownDay} onToast={onToast} />
       <p className="text-xs/normal text-route-card-meta">
         링크는 별점 · 글 · 사진 · 일행 이름까지 그대로 보여요. 여행 설정 → 공유에서 언제든 링크를 끌
         수 있어요.
@@ -75,19 +70,18 @@ function ShareBody({ tripId, open, day, onToast }: ShareBodyProps) {
 
 /**
  * 🔗 링크로 보내기 — 누르면 링크를 복사하고 OS 공유창을 연다(없는 브라우저는 복사만). 켜진 링크가 없으면 이때 만든다.
+ * 토큰은 누를 때마다 `create_trip_share` 로 받는다 — 일행이 다른 기기에서 끈 링크를 캐시에서 꺼내 보내지 않게(켜진 링크가 있으면 같은 토큰).
  * 복사되면 줄이 초록 「✓ 복사됨」. 범위를 바꾸면 새로 그린다(다른 주소라 다시 복사해야 한다)
  */
-function LinkRow({ tripId, open, day, onToast }: ShareBodyProps) {
+function LinkRow({ tripId, day, onToast }: ShareBodyProps) {
   // 공유창 제목 「○○ 여행기」 — 여는 화면들이 이미 읽은 여행
   const { data: trip } = useTrip(tripId);
-  const token = useTripShareToken(tripId, open);
   const create = useCreateTripShare(tripId);
   const [copied, setCopied] = useState(false);
 
-  /** 토큰(있으면 바로, 없으면 만들어서) → 주소 */
+  /** 지금 켜진 토큰(없으면 만든다) → 주소 */
   function urlPromise(): Promise<string> {
-    const ready = token.data ? Promise.resolve(token.data) : create.mutateAsync();
-    return ready.then((t) => sharedTravelogueUrl(window.location.origin, t, day));
+    return create.mutateAsync().then((t) => sharedTravelogueUrl(window.location.origin, t, day));
   }
 
   /** 복사 → 「✓ 복사됨」 · 토스트 → 공유창. 만들지 못했으면 까닭을 알린다 */
