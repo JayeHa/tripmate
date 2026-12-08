@@ -19,6 +19,8 @@ export const queryKeys = {
     all: ["trips"] as const,
     detail: (tripId: string) => ["trips", tripId] as const,
     members: (tripId: string) => ["trips", tripId, "members"] as const,
+    /** 여행기 공유 링크의 켜진 토큰(없으면 null) */
+    share: (tripId: string) => ["trips", tripId, "share"] as const,
   },
   scheduleItems: (tripId: string) => ["trips", tripId, "schedule-items"] as const,
   /** 대체 장소 줄. 일정 키 아래라 일정을 무효화하면 함께 다시 읽는다 */

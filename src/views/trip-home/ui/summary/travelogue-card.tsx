@@ -1,9 +1,11 @@
 /* eslint-disable @next/next/no-img-element -- 서명 주소 썸네일이라 이미지 최적화를 거치지 않는다 */
 "use client";
 
+import { Share2 } from "lucide-react";
 import Link from "next/link";
 
 import { useVisitPhotoUrls, type VisitPhoto } from "@/entities/schedule-item";
+import { useTravelogueShare } from "@/features/trip/share-travelogue";
 import { NAV } from "@/shared/lib/nav-transition";
 import { cn } from "@/shared/lib/utils";
 import type { TravelogueHighlight } from "@/widgets/travelogue";
@@ -18,9 +20,10 @@ type TravelogueCardProps = {
 
 /**
  * 여행 후 상태판 「여행기」 — 머리 「사진 24 · 기록 8」 + 「전체 보기」, 콜라주(왼쪽 큰 칸 = 맨 앞, 오른쪽 아래 「+n」),
- * 대표 글 한 줄, 「베스트 ★4.5」 + 장소, 「📖 여행기 보기」. 모두 여행기 목록으로 간다. 「공유」 는 공유를 만들 때
+ * 대표 글 한 줄, 「베스트 ★4.5」 + 장소, 「📖 여행기 보기」(여행기 목록) + 「공유」(공유 시트, 여행기 전체)
  */
 export function TravelogueCard({ tripId, highlight, layout }: TravelogueCardProps) {
+  const share = useTravelogueShare();
   const href = `/trips/${tripId}/travelogue`;
   const count = [
     highlight.media > 0 && `사진 ${highlight.media}`,
@@ -46,13 +49,25 @@ export function TravelogueCard({ tripId, highlight, layout }: TravelogueCardProp
           )}
         </div>
       )}
-      <Link
-        href={href}
-        transitionTypes={NAV.forward}
-        className="flex h-11 items-center justify-center rounded-button bg-ink-900 text-sm font-extrabold text-white"
-      >
-        📖 여행기 보기
-      </Link>
+      <div className="flex gap-2">
+        <Link
+          href={href}
+          transitionTypes={NAV.forward}
+          className="flex h-11 flex-1 items-center justify-center rounded-button bg-ink-900 text-sm font-extrabold text-white"
+        >
+          📖 여행기 보기
+        </Link>
+        {share && (
+          <button
+            type="button"
+            onClick={() => share(null)}
+            className="flex h-11 shrink-0 items-center gap-1.5 rounded-button border border-line-strong bg-white px-4 text-sm font-extrabold text-ink-900"
+          >
+            <Share2 className="size-4.25" />
+            공유
+          </button>
+        )}
+      </div>
     </BoardCard>
   );
 }

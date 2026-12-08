@@ -11,6 +11,7 @@ import { useScheduleEdit } from "@/features/schedule/edit-mode";
 import { ItemDetailDialog } from "@/features/schedule/item-detail";
 import { MoveDialog, useMoveDialog } from "@/features/schedule/move-form";
 import { PlaceFormDialog } from "@/features/schedule/place-form";
+import { TravelogueShareProvider } from "@/features/trip/share-travelogue";
 import { dayCount } from "@/shared/lib/days";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
 
@@ -136,7 +137,8 @@ export function TripScheduleView({ tripId }: TripScheduleViewProps) {
   };
 
   return (
-    <>
+    // 기록 모드의 「↗ 공유」(day 머리 · 하루 끝 카드)가 여는 여행기 공유 시트
+    <TravelogueShareProvider tripId={tripId} onToast={overlays.showToast}>
       {isDesktop === true && (
         <PcSchedule {...layout} onGuide={overlays.showToast} onAddMemo={overlays.addMemo} />
       )}
@@ -232,6 +234,6 @@ export function TripScheduleView({ tripId }: TripScheduleViewProps) {
           overlays={overlays}
         />
       )}
-    </>
+    </TravelogueShareProvider>
   );
 }

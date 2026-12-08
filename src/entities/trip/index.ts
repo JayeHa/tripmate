@@ -1,3 +1,4 @@
+export * from "./api/shares";
 export * from "./api/trips";
 export * from "./lib/cities";
 export * from "./lib/group-trips";
@@ -5,6 +6,7 @@ export * from "./lib/title";
 export * from "./model/schema";
 export * from "./model/types";
 export * from "./model/use-trip";
+export * from "./model/use-trip-share";
 export * from "./ui/delete-trip-dialog";
 export * from "./ui/trip-card";
 export * from "./ui/trip-row";
