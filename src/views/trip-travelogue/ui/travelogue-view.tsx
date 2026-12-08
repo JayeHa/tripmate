@@ -3,10 +3,10 @@
 import { useState } from "react";
 
 import { MediaShareContext } from "@/entities/schedule-item";
-import { TravelogueShareProvider } from "@/features/trip/share-travelogue";
 import { Toast, type ToastMessage } from "@/shared/ui/toast";
 import {
   type SharedTravelogueData,
+  TravelogueShareProvider,
   useSharedTravelogue,
   useTravelogue,
 } from "@/widgets/travelogue";

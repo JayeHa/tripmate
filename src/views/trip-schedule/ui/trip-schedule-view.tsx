@@ -11,9 +11,9 @@ import { useScheduleEdit } from "@/features/schedule/edit-mode";
 import { ItemDetailDialog } from "@/features/schedule/item-detail";
 import { MoveDialog, useMoveDialog } from "@/features/schedule/move-form";
 import { PlaceFormDialog } from "@/features/schedule/place-form";
-import { TravelogueShareProvider } from "@/features/trip/share-travelogue";
 import { dayCount } from "@/shared/lib/days";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
+import { TravelogueShareProvider } from "@/widgets/travelogue";
 
 import { useChecklistChips } from "../model/use-checklist-chips";
 import { useDayWeather } from "../model/use-day-weather";

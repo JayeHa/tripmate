@@ -3,9 +3,9 @@
 import { Copy, LinkIcon } from "lucide-react";
 
 import { useDisableTripShare, useTripShareToken } from "@/entities/trip";
-import { copyText, sharedTravelogueUrl } from "@/features/trip/share-travelogue";
 import { saveErrorText } from "@/shared/api/sync";
 import { Button } from "@/shared/ui/button";
+import { copyText, sharedTravelogueUrl } from "@/widgets/travelogue";
 
 import { SettingsCard } from "./settings-card";
 

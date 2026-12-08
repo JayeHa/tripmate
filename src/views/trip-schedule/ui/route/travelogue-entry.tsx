@@ -1,9 +1,9 @@
 /* eslint-disable @next/next/no-img-element -- 서명 주소 썸네일이라 이미지 최적화를 거치지 않는다 */
 import Link from "next/link";
 
-import { useTravelogueShare } from "@/features/trip/share-travelogue";
 import { NAV } from "@/shared/lib/nav-transition";
 import { cn } from "@/shared/lib/utils";
+import { useTravelogueShare } from "@/widgets/travelogue";
 
 import type { DayRecord } from "../../lib/day-record";
 

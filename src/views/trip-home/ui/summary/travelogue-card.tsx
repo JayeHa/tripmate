@@ -5,10 +5,9 @@ import { Share2 } from "lucide-react";
 import Link from "next/link";
 
 import { useVisitPhotoUrls, type VisitPhoto } from "@/entities/schedule-item";
-import { useTravelogueShare } from "@/features/trip/share-travelogue";
 import { NAV } from "@/shared/lib/nav-transition";
 import { cn } from "@/shared/lib/utils";
-import type { TravelogueHighlight } from "@/widgets/travelogue";
+import { type TravelogueHighlight, useTravelogueShare } from "@/widgets/travelogue";
 
 import { BoardCard } from "./board-card";
 
