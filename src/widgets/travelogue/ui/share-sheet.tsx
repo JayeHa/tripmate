@@ -10,6 +10,7 @@ import { Segmented } from "@/shared/ui/segmented";
 import { SheetDialog } from "@/shared/ui/sheet-dialog";
 
 import { canShare, copyText, sharedTravelogueUrl, shareLink } from "../lib/share-link";
+import { PdfRow } from "./pdf-row";
 
 type Scope = "all" | "day";
 
@@ -23,7 +24,7 @@ type TravelogueShareSheetProps = {
 };
 
 /**
- * 「여행기 공유」 시트(모바일 바텀시트 · PC 가운데 창) — 범위 · 🔗 링크로 보내기 · 안내.
+ * 「여행기 공유」 시트(모바일 바텀시트 · PC 가운데 창) — 범위 · 🔗 링크로 보내기 · 📄 PDF로 내보내기 · 안내.
  * 열 때마다 새로 그린다(범위 · 「✓ 복사됨」 이 지난 것으로 남지 않게)
  */
 export function TravelogueShareSheet({ open, day, onClose, ...rest }: TravelogueShareSheetProps) {
@@ -38,7 +39,7 @@ export function TravelogueShareSheet({ open, day, onClose, ...rest }: Travelogue
 
 type ShareBodyProps = Omit<TravelogueShareSheetProps, "open" | "onClose">;
 
-/** 시트 내용 — 범위(그날에서 열었을 때만) · 링크 줄 · 안내 */
+/** 시트 내용 — 범위(그날에서 열었을 때만) · 링크 줄 · PDF 줄 · 안내 */
 function ShareBody({ tripId, day, onToast }: ShareBodyProps) {
   const [scope, setScope] = useState<Scope>(day === null ? "all" : "day");
   const shownDay = scope === "day" ? day : null;
@@ -59,7 +60,10 @@ function ShareBody({ tripId, day, onToast }: ShareBodyProps) {
           />
         </div>
       )}
-      <LinkRow key={scope} tripId={tripId} day={shownDay} onToast={onToast} />
+      <div className="flex flex-col gap-2">
+        <LinkRow key={scope} tripId={tripId} day={shownDay} onToast={onToast} />
+        <PdfRow key={`pdf-${scope}`} tripId={tripId} day={shownDay} onToast={onToast} />
+      </div>
       <p className="text-xs/normal text-route-card-meta">
         링크는 별점 · 글 · 사진 · 일행 이름까지 그대로 보여요. 여행 설정 → 공유에서 언제든 링크를 끌
         수 있어요.

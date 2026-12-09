@@ -1,10 +1,9 @@
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 
-import { useTravelogueShare } from "@/features/trip/share-travelogue";
 import { NAV } from "@/shared/lib/nav-transition";
 import { cn } from "@/shared/lib/utils";
-import { type TravelogueDay, type TravelogueTrip } from "@/widgets/travelogue";
+import { type TravelogueDay, type TravelogueTrip, useTravelogueShare } from "@/widgets/travelogue";
 
 import { DayDate } from "./day-date";
 

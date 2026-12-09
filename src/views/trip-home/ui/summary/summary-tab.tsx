@@ -3,11 +3,11 @@
 import { useState } from "react";
 
 import type { Trip } from "@/entities/trip";
-import { TravelogueShareProvider } from "@/features/trip/share-travelogue";
 import { todayISO } from "@/shared/lib/days";
 import { cn } from "@/shared/lib/utils";
 import { Segmented } from "@/shared/ui/segmented";
 import { Toast, type ToastMessage } from "@/shared/ui/toast";
+import { TravelogueShareProvider } from "@/widgets/travelogue";
 import { VoucherDetailOverlay } from "@/widgets/trip-voucher";
 
 import type { Peek } from "../../lib/peek";
