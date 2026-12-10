@@ -1,18 +1,10 @@
 import type { Metadata } from "next";
-import { cache, Suspense } from "react";
+import { Suspense } from "react";
 
-import { createClient } from "@/shared/api/supabase/server";
 import { PageTransition } from "@/shared/ui/page-transition";
 import { SharedTravelogueView } from "@/views/trip-travelogue";
-import type { SharedTravelogueData } from "@/widgets/travelogue";
 
-/** 토큰의 여행기 재료 — 켜진 링크가 아니면 null. 메타데이터와 화면이 한 번만 읽게 묶는다 */
-const readShared = cache(async (token: string): Promise<SharedTravelogueData | null> => {
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("get_shared_travelogue", { p_token: token });
-  if (error) throw error;
-  return data as SharedTravelogueData | null;
-});
+import { readShared } from "./read-shared";
 
 /** 여행 이름의 여행기. 검색에는 올리지 않는다(링크를 받은 사람만) */
 export async function generateMetadata({ params }: PageProps<"/t/[token]">): Promise<Metadata> {
@@ -21,6 +13,8 @@ export async function generateMetadata({ params }: PageProps<"/t/[token]">): Pro
     title: data ? `${data.trip.title} 여행기` : "여행기",
     description: data ? "TripMate 로 쓴 여행 기록이에요" : undefined,
     robots: { index: false, follow: false },
+    // 미리보기 그림은 옆의 opengraph-image 가 만든다 — 큰 그림 카드로
+    twitter: { card: "summary_large_image" },
   };
 }
 
