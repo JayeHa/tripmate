@@ -49,7 +49,10 @@ function makeQueryClient() {
     defaultOptions: {
       queries: {
         staleTime: 30 * 1000,
-        gcTime: CACHE_KEEP,
+        // 앱을 연 동안 메모리에서 지우지 않는다. 기기 보관 기간은 아래 persist maxAge(시각 비교)가 정한다.
+        // gcTime 은 setTimeout 에 그대로 넘어가 2³¹−1ms(약 24.8일)를 넘으면 브라우저는 나머지 값으로 · Node 는 1ms 로 줄여 실행한다 —
+        // Infinity 는 타이머를 걸지 않는다(persist 권고 「gcTime ≥ maxAge」 도 지킨다, #222)
+        gcTime: Infinity,
         // 오프라인이어도 캐시된 데이터를 보여주고, 온라인 복귀 시 refetch
         networkMode: "offlineFirst",
         retry: 1,
