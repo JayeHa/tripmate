@@ -18,14 +18,22 @@ import {
   updateTripDates,
   updateTripTitle,
 } from "../api/trips";
+import { isTripGone } from "../lib/trip-gone";
 
 export function useTrips({ enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({ queryKey: queryKeys.trips.all, queryFn: fetchTrips, enabled });
 }
 
-/** 여행 하나의 조회 정의 — 화면 훅과 오프라인용으로 받기가 같이 쓴다 */
+/**
+ * 여행 하나의 조회 정의 — 화면 훅과 오프라인용으로 받기가 같이 쓴다.
+ * 볼 수 없는 여행(isTripGone)은 다시 해도 같아서 다시 시도하지 않는다 — 다시 시도는 탭이 안 보이면 멈춰, 오류가 늦게 확정된다
+ */
 export const tripQuery = (tripId: string) =>
-  queryOptions({ queryKey: queryKeys.trips.detail(tripId), queryFn: () => fetchTrip(tripId) });
+  queryOptions({
+    queryKey: queryKeys.trips.detail(tripId),
+    queryFn: () => fetchTrip(tripId),
+    retry: (count, error) => !isTripGone(error) && count < 1,
+  });
 
 export function useTrip(tripId: string) {
   return useQuery(tripQuery(tripId));
