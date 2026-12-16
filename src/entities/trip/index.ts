@@ -3,6 +3,7 @@ export * from "./api/trips";
 export * from "./lib/cities";
 export * from "./lib/group-trips";
 export * from "./lib/title";
+export * from "./lib/trip-gone";
 export * from "./model/schema";
 export * from "./model/types";
 export * from "./model/use-trip";
