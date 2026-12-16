@@ -1,9 +1,7 @@
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { pickVisibleDay } from "../lib/focus";
-
-/** 스크롤을 직접 움직였다고 볼 입력 — 날짜로 이동한 뒤 붙잡아 둔 날을 놓는다 */
-const USER_SCROLL_EVENTS = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+import { USER_SCROLL_EVENTS } from "./keep-place";
 
 type VisibleDayOptions = {
   /** 스크롤을 듣는 칸. 없으면 window — 모바일은 페이지가 스크롤된다 */

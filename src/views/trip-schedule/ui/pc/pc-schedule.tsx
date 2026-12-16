@@ -16,6 +16,7 @@ import { useDayJumps } from "../../model/use-day-jumps";
 import { useDayViewScroll } from "../../model/use-day-view-scroll";
 import { useEntryScroll } from "../../model/use-entry-scroll";
 import { useOpenStop } from "../../model/use-open-stop";
+import { usePanePlace } from "../../model/use-pane-place";
 import { usePcDayView } from "../../model/use-pc-day-view";
 import { useRouteHover } from "../../model/use-route-hover";
 import { useScrollFocus } from "../../model/use-scroll-focus";
@@ -75,11 +76,8 @@ export function PcSchedule({
   const shown = one ? sections.slice(day, day + 1) : sections;
   const listRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const open = useOpenStop(mode, onModeChange, {
-    list: () => contentRef.current,
-    line: () => listRef.current?.getBoundingClientRect().top ?? 0,
-    scrollBy: (dy) => listRef.current?.scrollBy({ top: dy, behavior: "instant" }),
-  });
+  const place = usePanePlace(listRef, contentRef);
+  const open = useOpenStop(mode, onModeChange, place);
   const hover = useRouteHover();
   const selected = shownOpenId(open.openId, shown);
   // 고른 장소는 보고 있는 날 안에 있을 때만 지도를 이끈다 — 레일 · 스크롤로 다른 날에 가면 지도는 그 날(강조)을 따르고 카드는 펼친 채 둔다
@@ -96,7 +94,7 @@ export function PcSchedule({
   const { scrollToDay, holding } = useVisibleDay({
     scroller: listRef,
     list: contentRef,
-    line: () => listRef.current?.getBoundingClientRect().top ?? 0,
+    line: place.line,
     enabled: !edit.editing && !one,
     onChange: onDayChange,
   });
@@ -110,6 +108,7 @@ export function PcSchedule({
     openDay: onDayChange,
     oneDay: one,
     onDone: onEntryDone,
+    place,
   });
 
   /** 레일 · 목록 끝에서 날짜를 골랐다 — 편집 중이면 편집할 날, 하루씩이면 그 날을 그리고, 이어서면 그 날로 스크롤 */
