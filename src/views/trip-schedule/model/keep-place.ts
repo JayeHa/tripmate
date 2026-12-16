@@ -12,6 +12,9 @@ export type ScrollPlace = {
   scrollBy: (dy: number) => void;
 };
 
+/** 스크롤을 직접 움직였다고 볼 입력 — 붙잡아 둔 자리(날짜 · 장소)를 놓는다 */
+export const USER_SCROLL_EVENTS = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+
 /** 보던 자리의 후보 — 날짜 머리와 장소 줄(문서 순서) */
 const ANCHORS = '[data-day-head], [id^="item-"]';
 
@@ -33,4 +36,26 @@ export function keepPlace(place: ScrollPlace, change: () => void) {
   if (!anchor?.isConnected) return;
   const moved = anchor.getBoundingClientRect().top - before;
   if (moved !== 0) place.scrollBy(moved);
+}
+
+/**
+ * 그 요소를 지금 화면 높이에 붙잡아 둔다 — 목록 높이가 바뀌면(날씨 · 항공편 시각 · 체크리스트 칩이 늦게 와서 위쪽이 길어지면)
+ * 밀린 만큼 스크롤을 옮긴다. Chrome 은 스크롤 앵커링이 대신 맞추기도 하지만 Safari(iOS)에는 없다 — 어느 쪽이든 남은 차이만 옮긴다(#317).
+ * 사용자가 직접 스크롤하면 놓는다. 돌려준 함수로도 놓는다(화면이 사라질 때)
+ */
+export function holdPlace(place: ScrollPlace, el: HTMLElement): () => void {
+  const top = el.getBoundingClientRect().top;
+  const realign = new ResizeObserver(() => {
+    if (!el.isConnected) return;
+    const moved = el.getBoundingClientRect().top - top;
+    if (moved !== 0) place.scrollBy(moved);
+  });
+  const list = place.list();
+  if (list) realign.observe(list);
+  const release = () => {
+    realign.disconnect();
+    for (const e of USER_SCROLL_EVENTS) window.removeEventListener(e, release);
+  };
+  for (const e of USER_SCROLL_EVENTS) window.addEventListener(e, release, { passive: true });
+  return release;
 }

@@ -9,6 +9,7 @@ import { useElementHeight } from "@/shared/lib/use-element-height";
 import { cn } from "@/shared/lib/utils";
 import { AppHeader } from "@/shared/ui/app-header";
 
+import type { ScrollPlace } from "../model/keep-place";
 import { useDayJumps } from "../model/use-day-jumps";
 import { useEntryScroll } from "../model/use-entry-scroll";
 import { useOpenStop } from "../model/use-open-stop";
@@ -59,11 +60,12 @@ export function MobileSchedule({
   const stickyHeight = useElementHeight(stickyRef);
   /** sticky 영역(상단바 + 날짜 칩) 아래 끝의 화면 y */
   const stickyBottom = () => stickyRef.current?.getBoundingClientRect().bottom ?? 0;
-  const open = useOpenStop(mode, onModeChange, {
+  const place: ScrollPlace = {
     list: () => listRef.current,
     line: stickyBottom,
     scrollBy: (dy) => window.scrollBy({ top: dy, behavior: "instant" }),
-  });
+  };
+  const open = useOpenStop(mode, onModeChange, place);
   const [map, setMap] = useState<RouteMapTarget | null>(null);
   /** 그 장소 줄을 날짜 칩 줄 바로 아래로. 칩 줄은 붙은 자리(top + 높이)를 기준으로 잰다 — 맨 위에서 내려갈 때도 옮긴 뒤 위치에 맞게 */
   const scrollToItem = useCallback((id: string, smooth = true) => {
@@ -87,6 +89,7 @@ export function MobileSchedule({
     scrollToDay,
     focusOn: scrollToItem,
     onDone: onEntryDone,
+    place,
   });
 
   return (
