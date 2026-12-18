@@ -35,6 +35,19 @@ export function convertAmount(
   return (amount * rate.unit) / rate.value;
 }
 
+/**
+ * 홈에서 다룰 여행지 통화 — 여행 환율이 있는 통화를 도시 순서대로, 도시에 없는 통화(「다른 통화 추가」)는 뒤에 이름순으로. 기준 화폐는 뺀다.
+ * 첫 통화가 환율 타일 · 계산기의 처음 통화다. DB(jsonb)는 키 순서를 지키지 않아 도시 순서로 정한다
+ */
+export function rateCurrencies(
+  cityCurrencies: string[],
+  home: string,
+  rates: ExchangeRates,
+): string[] {
+  const rest = Object.keys(rates).sort();
+  return [...new Set([...cityCurrencies, ...rest])].filter((c) => c !== home && !!rates[c]);
+}
+
 /** 1 · 2 · 5 × 10ⁿ 중 n 을 넘지 않는 가장 큰 수 — 칩 금액을 둥글게 */
 function nice(n: number): number {
   const p = 10 ** Math.floor(Math.log10(n));

@@ -4,7 +4,13 @@ import { ArrowUpDown, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
-import { currencyName, type ExchangeRates, formatMoney } from "@/shared/lib/money";
+import {
+  currencyName,
+  type ExchangeRates,
+  formatMoney,
+  type LiveRates,
+  liveUnitValue,
+} from "@/shared/lib/money";
 import { NAV } from "@/shared/lib/nav-transition";
 import { useOpenCount } from "@/shared/lib/use-dialog-state";
 import { cn } from "@/shared/lib/utils";
@@ -12,6 +18,7 @@ import { buttonVariants } from "@/shared/ui/button";
 import { SheetDialog } from "@/shared/ui/sheet-dialog";
 
 import { addAmount, convertAmount, pressKey, quickAmounts } from "../../lib/calculator";
+import { CurrencyChips } from "./currency-chips";
 import { RateCredit } from "./rate-credit";
 import { RateEditor } from "./rate-editor";
 
@@ -37,8 +44,9 @@ type CalcBodyProps = {
  */
 function CalcBody({ tripId, local, home, rates, period, live, onEditRate }: CalcBodyProps) {
   const [amount, setAmount] = useState("");
-  const [from, setFrom] = useState(local);
-  const to = from === local ? home : local;
+  const [fromLocal, setFromLocal] = useState(true);
+  const from = fromLocal ? local : home;
+  const to = fromLocal ? home : local;
   const value = Number(amount) || 0;
   const converted = convertAmount(value, from, to, home, rates);
   const rate = rates[local];
@@ -83,7 +91,7 @@ function CalcBody({ tripId, local, home, rates, period, live, onEditRate }: Calc
           <button
             type="button"
             aria-label="바꾸는 방향 바꾸기"
-            onClick={() => setFrom(to)}
+            onClick={() => setFromLocal((v) => !v)}
             className="absolute -top-3.75 left-3 flex size-7.5 cursor-pointer items-center justify-center rounded-full border border-line bg-white"
           >
             <ArrowUpDown className="size-3.75 text-ink-700" aria-hidden="true" />
@@ -146,28 +154,36 @@ function CalcBody({ tripId, local, home, rates, period, live, onEditRate }: Calc
   );
 }
 
-type CalcSheetProps = Omit<CalcBodyProps, "onEditRate"> & {
+type CalcSheetProps = Omit<CalcBodyProps, "onEditRate" | "live"> & {
+  /** 여행 환율이 있는 여행지 통화 — 둘 이상이면 맨 위에 칩 줄 */
+  currencies: string[];
+  /** 실시간 환율 표(기준 화폐 기준) — 고른 통화의 「지금」 을 잰다. 모르면 null */
+  liveRates: LiveRates | null;
   onLockChange: (locked: boolean) => void;
 };
 
 /**
- * 창 안 — 계산기와 「여행 환율 바꾸기」 를 오간다. 바꾸는 동안 계산기는 숨겨 두기만 해서 친 금액이 남는다
+ * 창 안 — 계산기와 「여행 환율 바꾸기」 를 오간다. 바꾸는 동안 계산기는 숨겨 두기만 해서 친 금액이 남는다.
+ * 통화 칩을 바꾸면 친 금액 · 방향은 두고 그 통화로 다시 잰다
  */
-function CalcSheet({ onLockChange, ...body }: CalcSheetProps) {
+function CalcSheet({ onLockChange, currencies, liveRates, ...body }: CalcSheetProps) {
   const [editing, setEditing] = useState(false);
-  const rate = body.rates[body.local];
+  const [local, setLocal] = useState(body.local);
+  const rate = body.rates[local];
+  const live = rate && liveRates ? liveUnitValue(liveRates, local, rate.unit) : null;
   return (
     <>
-      <div className={cn(editing && "hidden")}>
-        <CalcBody {...body} onEditRate={() => setEditing(true)} />
+      <div className={cn("flex flex-col gap-3.5", editing && "hidden")}>
+        <CurrencyChips currencies={currencies} value={local} onChange={setLocal} />
+        <CalcBody {...body} local={local} live={live} onEditRate={() => setEditing(true)} />
       </div>
       {editing && rate && (
         <RateEditor
           tripId={body.tripId}
-          local={body.local}
+          local={local}
           home={body.home}
           rate={rate}
-          live={body.live}
+          live={live}
           onDone={() => setEditing(false)}
           onLockChange={onLockChange}
         />
@@ -176,13 +192,13 @@ function CalcSheet({ onLockChange, ...body }: CalcSheetProps) {
   );
 }
 
-type RateCalculatorProps = Omit<CalcBodyProps, "onEditRate"> & {
+type RateCalculatorProps = Omit<CalcSheetProps, "onLockChange"> & {
   open: boolean;
   onClose: () => void;
 };
 
 /**
- * 환율 계산기 — 모바일은 바텀시트, PC 는 가운데 창. 열 때마다 빈 금액 · 여행지 통화 → 기준 화폐로, 계산기 화면부터 시작한다.
+ * 환율 계산기 — 모바일은 바텀시트, PC 는 가운데 창. 열 때마다 빈 금액 · 처음 통화 → 기준 화폐로, 계산기 화면부터 시작한다.
  * 여행 환율을 저장하는 동안은 창이 닫히지 않는다
  */
 export function RateCalculator({ open, onClose, ...body }: RateCalculatorProps) {
