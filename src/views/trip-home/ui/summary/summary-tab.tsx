@@ -103,10 +103,11 @@ export function SummaryTab({ tripId, trip, layout }: SummaryTabProps) {
           onClose={() => setCalcOpen(false)}
           tripId={tripId}
           local={widgets.currency}
+          currencies={widgets.currencies}
           home={trip.home_currency}
           rates={trip.exchange_rates}
           period={auto === "now" ? boardDayIndex(trip.start_date, trip.end_date, today) : null}
-          live={widgets.live}
+          liveRates={widgets.liveRates}
         />
       )}
       <Toast message={toast} onDone={() => setToast(null)} />

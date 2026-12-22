@@ -7,6 +7,7 @@ import {
   parseRate,
   pressKey,
   quickAmounts,
+  rateCurrencies,
   rateSaveError,
 } from "./calculator";
 
@@ -89,5 +90,22 @@ describe("rateSaveError", () => {
     );
     expect(rateSaveError(new Error("currency not in trip"))).toMatch(/통화를 지웠어요/);
     expect(rateSaveError(new Error("boom"))).toBe("환율을 바꾸지 못했어요. 다시 시도해 주세요.");
+  });
+});
+
+describe("rateCurrencies", () => {
+  const r = { unit: 1, value: 1 };
+  it("도시 순서대로, 도시에 없는 통화는 뒤에 이름순으로", () => {
+    expect(rateCurrencies(["TWD", "JPY"], "KRW", { USD: r, JPY: r, TWD: r, EUR: r })).toEqual([
+      "TWD",
+      "JPY",
+      "EUR",
+      "USD",
+    ]);
+  });
+
+  it("기준 화폐 · 환율 없는 통화는 뺀다 — 첫 도시가 기준 화폐면 다음 통화가 처음", () => {
+    expect(rateCurrencies(["KRW", "JPY", "THB"], "KRW", { JPY: r })).toEqual(["JPY"]);
+    expect(rateCurrencies(["KRW"], "KRW", {})).toEqual([]);
   });
 });
