@@ -7,7 +7,11 @@ import { useState } from "react";
 
 import { queryKeys } from "@/shared/api/query-keys";
 import { createClient } from "@/shared/api/supabase/client";
+import { userMessage } from "@/shared/api/user-message";
 import { Button } from "@/shared/ui/button";
+
+/** 참여 실패 — 초대 링크가 바뀌었거나 잘못된 경우가 가장 흔하다(DB 는 영어 문장만 준다) */
+const JOIN_FAILED = "참여하지 못했어요. 초대 링크를 다시 확인해 주세요";
 
 type JoinButtonProps = { token: string; isAnonymous: boolean };
 
@@ -23,7 +27,7 @@ export function JoinButton({ token, isAnonymous }: JoinButtonProps) {
     const supabase = createClient();
     const { data: tripId, error } = await supabase.rpc("join_trip_by_token", { p_token: token });
     if (error || !tripId) {
-      setError(error?.message ?? "참여에 실패했어요");
+      setError(error ? userMessage(error, JOIN_FAILED) : JOIN_FAILED);
       setPending(false);
       return;
     }

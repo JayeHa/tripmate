@@ -29,7 +29,7 @@ export function GuideRemoveDialog({ remove, name }: GuideRemoveDialogProps) {
         <AlertDialogDescription>
           이 여행의 가이드에서만 빠지고 장소는 남아요. 이 여행 메모도 함께 지워져요.
         </AlertDialogDescription>
-        {remove.error && <p className="text-sm text-destructive">빼지 못했어요: {remove.error}</p>}
+        {remove.error && <p className="text-sm text-destructive">{remove.error}</p>}
         <AlertDialogFooter>
           <Button variant="chip" disabled={remove.locked} onClick={remove.cancel}>
             취소

@@ -7,6 +7,7 @@ import { checklistCountFor, useChecklistIndex } from "@/entities/checklist";
 import { fetchPaymentReceiptKeys, removeReceiptFiles, useExpenses } from "@/entities/expense";
 import { deleteFlight, useInvalidateFlights } from "@/entities/flight";
 import { useVouchers, voucherCountFor } from "@/entities/voucher";
+import { errorText } from "@/shared/api/user-message";
 
 type FlightDeleteOptions = {
   tripId: string;
@@ -57,7 +58,7 @@ export function useFlightDelete({ tripId, flightId, cardId, onDeleted }: FlightD
       remove.mutate(undefined, { onSuccess: onDeleted });
     },
     deleting: remove.isPending,
-    error: remove.error?.message ?? null,
+    error: errorText(remove.error, "지우지 못했어요. 다시 시도해 주세요"),
   };
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/shared/api/user-message";
 import { todayISO } from "@/shared/lib/days";
 
 import { paymentView } from "../lib/payment-view";
@@ -30,7 +31,7 @@ export function useLinkedPayment(
       if (expense) markPaid.mutate(expense.id);
     },
     marking: markPaid.isPending,
-    markError: markPaid.error?.message ?? null,
+    markError: errorText(markPaid.error, "결제 완료로 바꾸지 못했어요. 다시 시도해 주세요"),
   };
 }
 

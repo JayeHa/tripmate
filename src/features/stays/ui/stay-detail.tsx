@@ -13,6 +13,7 @@ import {
   stayRangeLabel,
   useUpdateStayStatus,
 } from "@/entities/stay";
+import { userMessage } from "@/shared/api/user-message";
 
 import { STAY_DEFAULT_EMOJI } from "../lib/stay-form";
 import { STAY_LEDGER_LABEL, type StayPaymentRequest } from "../lib/stay-payment";
@@ -55,7 +56,11 @@ export function StayDetail({ tripId, stay, onPayment, onToast, vouchers }: StayD
           value={(stay.status as ReservationStatus | null) ?? null}
           onChange={(next) => status.mutate({ stayId: stay.id, status: next })}
         />
-        {status.error && <p className="text-[13px] text-destructive">{status.error.message}</p>}
+        {status.error && (
+          <p className="text-[13px] text-destructive">
+            {userMessage(status.error, "예약 상태를 바꾸지 못했어요. 다시 시도해 주세요")}
+          </p>
+        )}
       </div>
       {/* shrink-0 — 스크롤 칸의 flex 자식 중 overflow-hidden 인 표만 최소 높이가 0 이 되어, 내용이 길면 표가 줄어 메모 · 링크가 잘렸다(#302) */}
       <dl className="flex shrink-0 flex-col overflow-hidden rounded-card border border-line [&>*+*]:border-t [&>*+*]:border-line-card">

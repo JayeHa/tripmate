@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { type Trip, TRIP_TITLE_MAX, useUpdateTripTitle } from "@/entities/trip";
+import { userMessage } from "@/shared/api/user-message";
 import { useOpenCount } from "@/shared/lib/use-dialog-state";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/shared/ui/dialog";
 
@@ -71,7 +72,9 @@ function TitleForm({ trip, update, onClose }: TitleFormProps) {
           {draft.length}/{TRIP_TITLE_MAX}
         </span>
         {update.error && (
-          <p className="text-[13px] text-destructive">저장하지 못했어요: {update.error.message}</p>
+          <p className="text-[13px] text-destructive">
+            {userMessage(update.error, "저장하지 못했어요. 다시 시도해 주세요")}
+          </p>
         )}
       </div>
       <div className="grid grid-cols-2 border-t border-line-card">

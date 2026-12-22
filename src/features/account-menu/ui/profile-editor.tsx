@@ -3,6 +3,7 @@
 import { ArrowLeft } from "lucide-react";
 
 import { DISPLAY_NAME_MAX, type MyProfile, useUpdateProfile } from "@/entities/session";
+import { userMessage } from "@/shared/api/user-message";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { IconButton } from "@/shared/ui/icon-button";
@@ -79,7 +80,11 @@ export function ProfileEditor({ profile, Title, onBack }: ProfileEditorProps) {
         >
           {update.isPending ? "저장 중…" : "저장"}
         </Button>
-        {update.error && <p className="text-[13px] text-destructive">{update.error.message}</p>}
+        {update.error && (
+          <p className="text-[13px] text-destructive">
+            {userMessage(update.error, "저장하지 못했어요. 다시 시도해 주세요")}
+          </p>
+        )}
       </div>
     </>
   );

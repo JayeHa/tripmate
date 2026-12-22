@@ -7,6 +7,7 @@ import { useMyProfile, useUser } from "@/entities/session";
 import type { Trip } from "@/entities/trip";
 import { type TripMember, useRemoveMember, useTripMembers } from "@/entities/trip-member";
 import { useTripExit } from "@/features/trip/exit";
+import { errorText } from "@/shared/api/user-message";
 import { useOpenParam } from "@/shared/lib/use-open-param";
 import type { ToastMessage } from "@/shared/ui/toast";
 
@@ -85,7 +86,7 @@ export function useTripSettings(trip: Trip) {
       cancel: () => setKicking(null),
       pending: kickMutation.isPending,
       locked: kickMutation.isPending && !kickMutation.isPaused,
-      error: kickMutation.error?.message ?? null,
+      error: errorText(kickMutation.error, "내보내지 못했어요. 다시 시도해 주세요"),
       confirm: () =>
         kicking &&
         kickMutation.mutate(kicking.user_id, {

@@ -12,6 +12,7 @@ import { fetchPaymentReceiptKeys, removeReceiptFiles, useExpenses } from "@/enti
 import { useAlternatives } from "@/entities/schedule-item";
 import { deleteStay, linkedCardCount, useInvalidateStays } from "@/entities/stay";
 import { useVouchers, voucherCountFor } from "@/entities/voucher";
+import { errorText } from "@/shared/api/user-message";
 
 import { stayCardRefs } from "../lib/stay-delete";
 
@@ -83,7 +84,7 @@ export function useStayDelete({ tripId, stayId, items, onDeleted }: StayDeleteOp
       remove.mutate(deleteCards, { onSuccess: onDeleted });
     },
     deleting: remove.isPending,
-    error: remove.error?.message ?? null,
+    error: errorText(remove.error, "지우지 못했어요. 다시 시도해 주세요"),
   };
 }
 
