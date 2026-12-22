@@ -11,6 +11,7 @@ import {
   useSavedPlaces,
 } from "@/entities/schedule-item";
 import { useUser } from "@/entities/session";
+import { userMessage } from "@/shared/api/user-message";
 import { defaultCityId, usePlaceSuggestions } from "@/shared/lib/google-places";
 
 import {
@@ -128,7 +129,7 @@ export function useAddSchedule({
         );
       }
     } catch (e) {
-      setResolveError(e instanceof Error ? e.message : "장소 정보를 가져오지 못했어요");
+      setResolveError(userMessage(e, "장소 정보를 가져오지 못했어요"));
     } finally {
       resolving.current.delete(googleId);
       setResolvingIds(new Set(resolving.current));

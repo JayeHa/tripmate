@@ -5,7 +5,7 @@ import { useState } from "react";
 import { countExpensesFrom } from "@/entities/expense";
 import { countScheduleItemsFrom } from "@/entities/schedule-item";
 import { type Trip, useUpdateTripDates } from "@/entities/trip";
-import { errorText } from "@/shared/api/user-message";
+import { errorText, userMessage } from "@/shared/api/user-message";
 import { type DateSelection, pickDate } from "@/shared/lib/calendar";
 
 import { type Shrink, shrinkOf } from "../lib/shrink";
@@ -51,7 +51,7 @@ export function useEditDates(trip: Trip, onDone: () => void) {
       if (items + expenses > 0) setPendingMove({ ...shrink, items, expenses });
       else save(range);
     } catch (e) {
-      setCheckError(e instanceof Error ? e.message : "옮길 일정을 확인하지 못했어요");
+      setCheckError(userMessage(e, "옮길 일정을 확인하지 못했어요. 다시 시도해 주세요"));
     } finally {
       setChecking(false);
     }
