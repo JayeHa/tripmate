@@ -49,7 +49,7 @@ export function GuideDayPicker({ day, name, startDate, endDate }: GuideDayPicker
           );
         })}
       </ul>
-      {day.error && <p className="pt-3 text-[13px] text-destructive">넣지 못했어요: {day.error}</p>}
+      {day.error && <p className="pt-3 text-[13px] text-destructive">{day.error}</p>}
     </SheetDialog>
   );
 }

@@ -11,6 +11,7 @@ import {
 } from "@/entities/schedule-item";
 import { useUser } from "@/entities/session";
 import type { GuideSaved } from "@/features/schedule/place-form";
+import { errorText } from "@/shared/api/user-message";
 import type { ToastMessage } from "@/shared/ui/toast";
 
 import { type GuideCard, guideSavedToast, type GuideTab } from "../lib/guide";
@@ -51,7 +52,7 @@ export function useGuideActions(tripId: string, tab: GuideTab) {
       },
       cancel: () => setDayFor(null),
       pending: add.isPending,
-      error: add.error?.message ?? null,
+      error: errorText(add.error, "가이드에 넣지 못했어요. 다시 시도해 주세요"),
       /** 그날 끝에 넣는다 */
       pick: (dayIndex: number) => {
         if (!dayFor) return;
@@ -74,7 +75,7 @@ export function useGuideActions(tripId: string, tab: GuideTab) {
       },
       cancel: () => setMemoFor(null),
       pending: memo.isPending,
-      error: memo.error?.message ?? null,
+      error: errorText(memo.error, "저장하지 못했어요. 다시 시도해 주세요"),
       save: (text: string) => {
         if (!memoFor) return;
         memo.mutate(
@@ -103,7 +104,7 @@ export function useGuideActions(tripId: string, tab: GuideTab) {
       cancel: () => setRemoveFor(null),
       pending: remove.isPending,
       locked: remove.isPending && !remove.isPaused,
-      error: remove.error?.message ?? null,
+      error: errorText(remove.error, "가이드에서 빼지 못했어요. 다시 시도해 주세요"),
       confirm: () => {
         if (!removeFor) return;
         remove.mutate(removeFor, {

@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { GUEST_GONE, personKey, useTripGuestActions } from "@/entities/expense";
+import { userMessage } from "@/shared/api/user-message";
 
 type GuestEditorOptions = {
   tripId: string;
@@ -44,7 +45,7 @@ export function useGuestEditor({ tripId, onAdded, onRemoved }: GuestEditorOption
 
   /** 실패 이유를 칸 아래에 */
   function fail(e: Error) {
-    setError(e.message);
+    setError(userMessage(e, "저장하지 못했어요. 다시 시도해 주세요"));
   }
 
   /** 추가 또는 이름 저장. 빈 이름은 무시한다 */

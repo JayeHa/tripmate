@@ -7,6 +7,7 @@ import { useUser } from "@/entities/session";
 import { type Trip, useDeleteTrip } from "@/entities/trip";
 import { useRemoveMember } from "@/entities/trip-member";
 import { queryKeys } from "@/shared/api/query-keys";
+import { errorText } from "@/shared/api/user-message";
 import { NAV } from "@/shared/lib/nav-transition";
 
 /**
@@ -41,14 +42,14 @@ export function useTripExit(trip: Trip) {
     leave: {
       pending: leaveMutation.isPending,
       locked: leaveMutation.isPending && !leaveMutation.isPaused,
-      error: leaveMutation.error?.message ?? null,
+      error: errorText(leaveMutation.error, "나가지 못했어요. 다시 시도해 주세요"),
       confirm: () => user && leaveMutation.mutate(user.id, { onSuccess: toTrips }),
     },
     remove: {
       pending: deleteMutation.isPending,
       // 오프라인이면 뮤테이션이 실패하지 않고 멈춘다. 그때까지 잠그면 창을 못 닫는다
       locked: deleteMutation.isPending && !deleteMutation.isPaused,
-      error: deleteMutation.error?.message ?? null,
+      error: errorText(deleteMutation.error, "삭제하지 못했어요. 다시 시도해 주세요"),
       confirm: () => deleteMutation.mutate(trip.id, { onSuccess: toTrips }),
     },
   };

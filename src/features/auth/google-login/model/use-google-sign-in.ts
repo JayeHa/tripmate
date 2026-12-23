@@ -7,6 +7,7 @@ import { useState } from "react";
 
 import { QUERY_PERSIST_KEY } from "@/shared/api/query-keys";
 import { createClient } from "@/shared/api/supabase/client";
+import { userMessage } from "@/shared/api/user-message";
 import { clearOfflineCache } from "@/shared/lib/offline-cache";
 
 /**
@@ -49,7 +50,7 @@ export function useGoogleSignIn() {
       },
     });
     if (error) {
-      setError(error.message);
+      setError(userMessage(error, "로그인하지 못했어요. 다시 시도해 주세요"));
       setLoading(false);
     }
   }

@@ -35,7 +35,7 @@ export function LeaveTripDialog({
         <AlertDialogDescription>
           내 목록에서 이 여행이 사라져요. 일행의 일정·가계부·노트는 그대로 남아요.
         </AlertDialogDescription>
-        {error && <p className="text-sm text-destructive">나가지 못했어요: {error}</p>}
+        {error && <p className="text-sm text-destructive">{error}</p>}
         <AlertDialogFooter>
           <Button variant="chip" disabled={locked} onClick={onCancel}>
             취소

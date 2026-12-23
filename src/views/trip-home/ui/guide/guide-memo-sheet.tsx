@@ -54,9 +54,7 @@ function MemoForm({ memo, target }: MemoFormProps) {
         placeholder="예: 오픈 20분 전에 줄 서기, 현금만 받아요"
         aria-label="메모"
       />
-      {memo.error && (
-        <p className="text-[13px] text-destructive">저장하지 못했어요: {memo.error}</p>
-      )}
+      {memo.error && <p className="text-[13px] text-destructive">{memo.error}</p>}
       <div className="flex gap-2">
         <Button
           type="button"

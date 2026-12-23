@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { type City, useSetTripCities } from "@/entities/city";
 import { countScheduleItemsByCity } from "@/entities/schedule-item";
+import { errorText, userMessage } from "@/shared/api/user-message";
 
 import { type KeptItems, keptItems, removedCities, sameCities } from "../lib/removed";
 
@@ -40,7 +41,7 @@ export function useEditCities(tripId: string, current: City[], onDone: () => voi
       if (kept.length > 0) setPendingKeep(kept);
       else commit();
     } catch (e) {
-      setCheckError(e instanceof Error ? e.message : "남는 일정을 확인하지 못했어요");
+      setCheckError(userMessage(e, "남는 일정을 확인하지 못했어요. 다시 시도해 주세요"));
     } finally {
       setChecking(false);
     }
@@ -63,7 +64,7 @@ export function useEditCities(tripId: string, current: City[], onDone: () => voi
     },
     cancelKeep: () => setPendingKeep(null),
     busy: checking || save.isPending,
-    error: checkError ?? save.error?.message ?? null,
+    error: checkError ?? errorText(save.error, "저장하지 못했어요. 다시 시도해 주세요"),
     // 요청이 서버에 가 있는 동안은 닫지 못한다. 오프라인으로 멈춘 동안은 연다(#31)
     locked: checking || (save.isPending && !save.isPaused),
   };

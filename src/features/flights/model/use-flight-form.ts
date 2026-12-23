@@ -8,6 +8,7 @@ import {
   type FlightSaveResult,
   useSaveFlight,
 } from "@/entities/flight";
+import { errorText } from "@/shared/api/user-message";
 
 import {
   blankFlightForm,
@@ -137,7 +138,7 @@ export function useFlightForm({
       const payload = toFlightFields(values);
       if (ok && payload.ok) commit(payload.fields);
     },
-    error: error ?? save.error?.message ?? null,
+    error: error ?? errorText(save.error, "저장하지 못했어요. 다시 시도해 주세요"),
     saving: save.isPending,
     // 요청이 서버에 가 있는 동안은 닫지 못한다. 오프라인으로 멈춘 동안은 연다
     locked: save.isPending && !save.isPaused,

@@ -40,7 +40,7 @@ export function DeleteTripDialog({
             <AlertDialogDescription>
               일정, 메모, 가계부 기록이 함께 지워지고 되돌릴 수 없어요.
             </AlertDialogDescription>
-            {error && <p className="text-sm text-destructive">삭제하지 못했어요: {error}</p>}
+            {error && <p className="text-sm text-destructive">{error}</p>}
             <AlertDialogFooter>
               <Button variant="chip" disabled={locked} onClick={onCancel}>
                 취소

@@ -29,7 +29,7 @@ export function KickMemberDialog({ kick }: KickMemberDialogProps) {
         <AlertDialogDescription>
           이 여행을 더 볼 수 없어요. 그동안 남긴 일정·가계부·노트는 그대로 남아요.
         </AlertDialogDescription>
-        {kick.error && <p className="text-sm text-destructive">내보내지 못했어요: {kick.error}</p>}
+        {kick.error && <p className="text-sm text-destructive">{kick.error}</p>}
         <AlertDialogFooter>
           <Button variant="chip" disabled={kick.locked} onClick={kick.cancel}>
             취소

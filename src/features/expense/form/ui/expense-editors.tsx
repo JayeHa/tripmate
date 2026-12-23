@@ -11,6 +11,7 @@ import {
   useDeleteExpense,
   useUpdateExpense,
 } from "@/entities/expense";
+import { errorText } from "@/shared/api/user-message";
 import { useReportLock } from "@/shared/lib/use-dialog-state";
 
 import { amountFromParam } from "../lib/amount-param";
@@ -180,7 +181,7 @@ export function EditExpense({
       onToast={onToast}
       receipts={loaded.data.tripReceipts.filter((r) => r.expense_id === expenseId)}
       pending={update.isPending}
-      submitError={update.error?.message ?? remove.error?.message}
+      submitError={errorText(update.error ?? remove.error, "저장하지 못했어요. 다시 시도해 주세요")}
       onSubmit={(values, opened, receipts) =>
         update.mutate(
           { expenseId, values, opened: opened ?? initial, receipts },

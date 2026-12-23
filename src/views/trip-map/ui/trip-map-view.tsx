@@ -14,6 +14,7 @@ import {
 } from "@/entities/schedule-item";
 import { useTrip } from "@/entities/trip";
 import { DayChips, useDayParam } from "@/features/schedule/day-selector";
+import { userMessage } from "@/shared/api/user-message";
 import { dayCount } from "@/shared/lib/days";
 import { cn } from "@/shared/lib/utils";
 import { AppHeader } from "@/shared/ui/app-header";
@@ -88,7 +89,7 @@ export function TripMapView({ tripId }: TripMapViewProps) {
         )}
         {route.error && (
           <div className="absolute inset-x-4 top-4 rounded-lg bg-destructive/10 p-3 text-center text-xs text-destructive shadow-sm">
-            {route.error.message}
+            {userMessage(route.error, "경로를 계산하지 못했어요")}
           </div>
         )}
       </div>

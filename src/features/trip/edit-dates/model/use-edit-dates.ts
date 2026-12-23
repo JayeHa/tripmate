@@ -5,6 +5,7 @@ import { useState } from "react";
 import { countExpensesFrom } from "@/entities/expense";
 import { countScheduleItemsFrom } from "@/entities/schedule-item";
 import { type Trip, useUpdateTripDates } from "@/entities/trip";
+import { errorText, userMessage } from "@/shared/api/user-message";
 import { type DateSelection, pickDate } from "@/shared/lib/calendar";
 
 import { type Shrink, shrinkOf } from "../lib/shrink";
@@ -50,7 +51,7 @@ export function useEditDates(trip: Trip, onDone: () => void) {
       if (items + expenses > 0) setPendingMove({ ...shrink, items, expenses });
       else save(range);
     } catch (e) {
-      setCheckError(e instanceof Error ? e.message : "옮길 일정을 확인하지 못했어요");
+      setCheckError(userMessage(e, "옮길 일정을 확인하지 못했어요. 다시 시도해 주세요"));
     } finally {
       setChecking(false);
     }
@@ -69,7 +70,7 @@ export function useEditDates(trip: Trip, onDone: () => void) {
     },
     cancelMove: () => setPendingMove(null),
     busy: checking || update.isPending,
-    error: checkError ?? update.error?.message ?? null,
+    error: checkError ?? errorText(update.error, "저장하지 못했어요. 다시 시도해 주세요"),
     // 요청이 서버에 가 있는 동안은 닫지 못한다. 오프라인으로 멈춘 동안은 연다(#31)
     locked: checking || (update.isPending && !update.isPaused),
   };

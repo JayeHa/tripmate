@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 
 import { useCityAreas } from "@/entities/city";
 import type { Place } from "@/entities/schedule-item";
+import { userMessage } from "@/shared/api/user-message";
 import {
   localLanguage,
   type SearchCity,
@@ -107,7 +108,7 @@ export function usePlaceFields({
       );
       if (result === "failed") setValues(withoutGooglePick);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "장소 정보를 가져오지 못했어요");
+      setError(userMessage(e, "장소 정보를 가져오지 못했어요"));
     }
   }
 

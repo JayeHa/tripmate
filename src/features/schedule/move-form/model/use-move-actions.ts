@@ -1,6 +1,7 @@
 "use client";
 
 import { type MoveMode, useDeleteMove, useSaveMove } from "@/entities/schedule-item";
+import { errorText } from "@/shared/api/user-message";
 
 type PairIds = { fromItemId: string; toItemId: string };
 
@@ -40,9 +41,8 @@ export function useMoveActions(tripId: string) {
   }
 
   const error =
-    (save.error && `저장하지 못했어요: ${save.error.message}`) ||
-    (remove.error && `지우지 못했어요: ${remove.error.message}`) ||
-    null;
+    errorText(save.error, "저장하지 못했어요. 다시 시도해 주세요") ??
+    errorText(remove.error, "지우지 못했어요. 다시 시도해 주세요");
 
   /** 창을 닫을 때 지난 오류를 지운다. 창은 마운트된 채라 다음에 열면 남아 있다 */
   function reset() {

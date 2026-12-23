@@ -10,6 +10,7 @@ import {
   useCreateExpense,
   useQueueExpense,
 } from "@/entities/expense";
+import { errorText } from "@/shared/api/user-message";
 
 /**
  * 비용 추가의 저장 — 영수증 없는 보통 비용은 오프라인 대기열로(목록에 먼저 들어간다), 영수증이 있거나
@@ -26,7 +27,7 @@ export function useCreateSubmit(tripId: string, onDone: () => void) {
     pending: create.isPending || queue.isPending,
     /** 요청이 서버에 가 있는 동안(오프라인으로 멈춘 동안은 빼고) — 창을 닫지 못하게 */
     locked: [create, queue].some((m) => m.isPending && !m.isPaused),
-    error: create.error?.message ?? queue.error?.message,
+    error: errorText(create.error ?? queue.error, "저장하지 못했어요. 다시 시도해 주세요"),
     submit(
       values: ExpenseFormValues,
       receipts: ReceiptChange,
