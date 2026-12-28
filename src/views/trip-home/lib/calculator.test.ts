@@ -79,16 +79,27 @@ describe("liveRateValue", () => {
   });
 });
 
+/** DB 함수가 낸 오류 모양 — 문장과 hint(0096) */
+function dbError(message: string, hint: string): Error {
+  return Object.assign(new Error(message), { hint });
+}
+
 describe("rateSaveError", () => {
   it("오프라인 · 기준 화폐가 바뀜 · 통화가 지워짐 · 그 밖", () => {
     const offline = Object.assign(new Error("오프라인이에요. 연결되면 다시 해 주세요"), {
       name: "OfflineError",
     });
     expect(rateSaveError(offline)).toBe("오프라인이에요. 연결되면 다시 해 주세요");
-    expect(rateSaveError(new Error("home currency changed by someone else"))).toMatch(
+    expect(rateSaveError(dbError("home currency changed by someone else", "home_changed"))).toMatch(
       /기준 화폐를 바꿨어요/,
     );
-    expect(rateSaveError(new Error("currency not in trip"))).toMatch(/통화를 지웠어요/);
+    expect(rateSaveError(dbError("currency not in trip", "currency_not_in_trip"))).toMatch(
+      /통화를 지웠어요/,
+    );
+    // 문장만 같고 hint 가 없으면 고르지 않는다 — 문장이 아니라 표시로 고른다
+    expect(rateSaveError(new Error("home currency changed by someone else"))).toBe(
+      "환율을 바꾸지 못했어요. 다시 시도해 주세요.",
+    );
     expect(rateSaveError(new Error("boom"))).toBe("환율을 바꾸지 못했어요. 다시 시도해 주세요.");
   });
 });

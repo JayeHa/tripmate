@@ -1,3 +1,4 @@
+import { dbHint } from "@/shared/api/db-hint";
 import { createClient } from "@/shared/api/supabase/client";
 
 import { insertColumns, sharesChanged, updateColumns } from "../lib/columns";
@@ -115,14 +116,14 @@ const OWNER_GONE = {
 } as const;
 
 /**
- * 저장하는 사이 일행이 이 숙소 · 항공편을 지웠다(트리거의 23503 「stay not found」 · 「flight not found」, 0056) —
+ * 저장하는 사이 일행이 이 숙소 · 항공편을 지웠다(트리거의 23503 + hint `owner_gone`, 0056 · 0096) —
  * 알아볼 수 있는 오류로. 아니면 null
  */
 function ownerGone(
   error: { code?: string; message: string },
   owner: PaymentOwner | null,
 ): Error | null {
-  if (!owner || error.code !== "23503" || !error.message.includes(`${owner.kind} not found`)) {
+  if (!owner || error.code !== "23503" || dbHint(error) !== "owner_gone") {
     return null;
   }
   return new Error(OWNER_GONE[owner.kind]);

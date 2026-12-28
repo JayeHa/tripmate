@@ -5382,3 +5382,56 @@ describe("여행기 공유 링크 (0094)", () => {
     expect(await anonFiles(trip)).toEqual([]);
   });
 });
+
+describe("오류 표시 hint (0096)", () => {
+  /** 실패한 문장의 hint — 성공하면 null. 화면은 문장이 아니라 이것으로 안내를 고른다(#372) */
+  async function hintOf(sql: string) {
+    try {
+      await db.query(sql);
+      return null;
+    } catch (e) {
+      return (e as { hint?: string }).hint ?? "";
+    }
+  }
+
+  it("화면이 알던 기준 화폐가 다르면 네 함수 모두 home_changed", async () => {
+    await as(A);
+    const trip = await newTrip("2028-03-01", "2028-03-01");
+    await db.exec(
+      `update public.trips set exchange_rates = '{"JPY":{"unit":100,"value":920}}' where id = '${trip}'`,
+    );
+    const RATES = `'{"KRW":{"unit":1,"value":0.0007}}'::jsonb`;
+    expect(
+      await hintOf(`select public.change_home_currency('${trip}', 'USD', 'JPY', ${RATES}, 8.55)`),
+    ).toBe("home_changed");
+    expect(await hintOf(`select public.add_trip_currency('${trip}', 'USD', 'EUR', 1, 1500)`)).toBe(
+      "home_changed",
+    );
+    expect(await hintOf(`select public.set_trip_rate('${trip}', 'USD', 'JPY', 100, 900)`)).toBe(
+      "home_changed",
+    );
+    expect(
+      await hintOf(`select public.save_trip_rates('${trip}', 'USD', '{}'::jsonb, '{}'::text[])`),
+    ).toBe("home_changed");
+  });
+
+  it("여행 환율에 없는 통화를 바꾸면 currency_not_in_trip, 다른 거부는 hint 없음", async () => {
+    await as(A);
+    const trip = await newTrip("2028-03-02", "2028-03-02");
+    expect(await hintOf(`select public.set_trip_rate('${trip}', 'KRW', 'USD', 1, 1400)`)).toBe(
+      "currency_not_in_trip",
+    );
+    expect(await hintOf(`select public.set_trip_rate('${trip}', 'KRW', 'USD', 1, 0)`)).toBe("");
+  });
+
+  it("지워진 숙소 · 항공편에 결제를 넣으면 23503 + owner_gone", async () => {
+    await as(A);
+    const trip = await newTrip("2028-03-03", "2028-03-03");
+    for (const column of ["stay_id", "flight_id"]) {
+      const sql = `insert into public.expenses (trip_id, payer_id, amount, currency, name, category, ${column})
+        values ('${trip}', '${A}', 1, 'KRW', 'x', 'food', gen_random_uuid())`;
+      expect(await hintOf(sql)).toBe("owner_gone");
+      expect(await rejects(sql)).toMatch(/not found/);
+    }
+  });
+});

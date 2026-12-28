@@ -1,3 +1,4 @@
+import { dbHint } from "@/shared/api/db-hint";
 import { currencyInfo, decimalsOf, type ExchangeRates, roundTo, toHome } from "@/shared/lib/money";
 
 /** 키패드로 칠 수 있는 자릿수 */
@@ -80,12 +81,12 @@ export function liveRateValue(live: number, home: string): number {
   return roundTo(live, decimalsOf(home));
 }
 
-/** 여행 환율 저장 실패 문구 — 오프라인 · 일행이 기준 화폐를 바꿈 · 일행이 그 통화를 지움 · 그 밖 */
+/** 여행 환율 저장 실패 문구 — 오프라인 · 일행이 기준 화폐를 바꿈 · 일행이 그 통화를 지움(DB hint, 0096) · 그 밖 */
 export function rateSaveError(error: Error): string {
   if (error.name === "OfflineError") return error.message;
-  if (error.message.includes("changed by someone else"))
+  if (dbHint(error) === "home_changed")
     return "다른 사람이 기준 화폐를 바꿨어요. 화면을 새로 불러온 뒤 다시 해 주세요.";
-  if (error.message.includes("currency not in trip"))
+  if (dbHint(error) === "currency_not_in_trip")
     return "다른 사람이 이 통화를 지웠어요. 화면을 새로 불러온 뒤 다시 해 주세요.";
   return "환율을 바꾸지 못했어요. 다시 시도해 주세요.";
 }
